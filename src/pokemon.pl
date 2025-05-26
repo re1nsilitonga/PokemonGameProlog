@@ -1,48 +1,27 @@
-/* Fakta-fakta dasar Pokemon, tipe, efektivitas, dan sebagainya */
+/* Fakta-fakta Pokemon */
 
-% Pokemon
-pokemon(charmander).
-pokemon(squirtle).
-pokemon(pidgey).
-pokemon(charmeleon).
-pokemon(wartortle).
-pokemon(pikachu).
-pokemon(geodude).
-pokemon(snorlax).
-pokemon(articuno).
+/* Fakta Statis */
+% pokemon(Name, Rarity, Type, HP, Atk, Def, Skill1, Skill2, EvLvl, EvTo).
+pokemon(charmander, common, fire, 35, 15, 10, scratch, ember, 15, charmeleon).
+pokemon(squirtle, common, water, 40, 12, 15, tackle, water_gun, 15, wartortle).
+pokemon(pidgey, common, flying, 30, 14, 10, tackle, gust, 0, none).
+pokemon(charmeleon, common, fire, 63, 29, 24, ember, fire_spin, 0, none).
+pokemon(wartortle, common, water, 68, 26, 29, water_gun, bubble, 0, none).
+pokemon(pikachu, rare, electric, 30, 16, 10, thunder_shock, quick_attack, 0, none).
+pokemon(geodude, rare, rock, 30, 20, 25, tackle, rock_throw, 0, none).
+pokemon(snorlax, epic, normal, 70, 30, 20, tackle, rest, 0, none).
+pokemon(articuno, legendary, ice, 60, 28, 35, gust, ice_shard, 0, none).
 
-% Rarity
-rarity(charmander, common).
-rarity(squirtle, common).
-rarity(pidgey, common).
-rarity(charmeleon, common).
-rarity(wartortle, common).
-rarity(pikachu, rare).
-rarity(geodude, rare).
-rarity(snorlax, epic).
-rarity(articuno, legendary).
-
-% Type
-type(charmander, fire).
-type(squirtle, water).
-type(pidgey, flying).
-type(charmeleon, fire).
-type(wartortle, water).
-type(pikachu, electric).
-type(geodude, rock).
-type(snorlax, normal).
-type(articuno, ice).
-
-% Base Stats : base_stat(Pokemon, HP, Attack, Defense)
-base_stat(charmander, 35, 15, 10).
-base_stat(squirtle, 40, 12, 15).
-base_stat(pidgey, 30, 14, 10).
-
-
-
-% type_effectiveness(AttackingType, DefendingType, Multiplier).
-type_effectiveness(fire, grass, 2.0).
-type_effectiveness(fire, water, 0.5).
-type_effectiveness(water, fire, 2.0).
-type_effectiveness(grass, water, 2.0).
-% default 1.0 untuk kombinasi lain
+/* Fakta Dinamis */
+% mypokemon(Idx, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level, Exp, NewName).
+:- dynamic(mypokemon/13).
+% enemypokemon(Id, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level).
+:- dynamic(enemypokemon/11).
+% party([]). (array yang berisi mypokemon di party)
+:- dynamic(party/1). (array isi mypokemon dari)
+% remaining_moves(N) jumlah sisa langkah yang bisa digunakan
+:- dynamic(remaining_moves/1).
+% inventory(List). (daftar item yang dimiliki player atau bag)
+:- dynamic(inventory/1).
+% pokeball(Id, State, Inside). (Id = ID Pokeball, State = apakah pokeball itu kosong atau tidak, Inside = nama pokemon yang ada di dalam pokeball).
+:- dynamic(pokeball/3).
