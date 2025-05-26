@@ -1,34 +1,33 @@
-:- dynamic(bag/1).
 :- include('pokemon.pl').
 
-init_bag :-
-    retractall(bag(_)),
-    assertz(bag([])).
+init_inventory :-
+    retractall(inventory(_)),
+    assertz(inventory([])).
 
-add_to_bag(Item) :-
-    bag(Bag),
+add_to_inventory(Item) :-
+    inventory(Bag),
     length_list(Bag, Len),
     ( Len < 40 ->
         append_list(Bag, [Item], NewBag),
-        retract(bag(Bag)),
-        assertz(bag(NewBag)),
+        retract(inventory(Bag)),
+        assertz(inventory(NewBag)),
         write(Item), write(' ditambahkan ke tas.'), nl
     ; write('Tas penuh! Tidak bisa menambahkan item lagi.'), nl
     ).
 
-remove_from_bag(Item) :-
-    bag(Bag),
+remove_from_inventory(Item) :-
+    inventory(Bag),
     remove_item(Bag, Item, NewBag),
     !,
-    retract(bag(Bag)),
-    assertz(bag(NewBag)),
+    retract(inventory(Bag)),
+    assertz(inventory(Newinventory)),
     write(Item), write(' dihapus dari tas.'), nl.
 
-remove_from_bag(Item) :-
+remove_from_inventory(Item) :-
     write('Item '), write(Item), write(' tidak ditemukan di tas.'), nl.
 
-show_bag :-
-    bag(Bag),
+show_inventory :-
+    inventory(Bag),
     ( Bag = [] ->
         write('Tas kosong.'), nl
     ; write('Isi tas:'), nl,
@@ -36,7 +35,7 @@ show_bag :-
     ).
 
 has_item(Item) :-
-    bag(Bag),
+    inventory(Bag),
     member(Item, Bag), !.
 
 has_item(Item) :-

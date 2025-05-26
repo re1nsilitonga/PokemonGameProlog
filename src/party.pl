@@ -1,4 +1,3 @@
-:- dynamic(party/1).
 :- include('pokemon.pl').
 
 init_party :-

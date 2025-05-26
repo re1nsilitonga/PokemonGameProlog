@@ -1,5 +1,4 @@
 :- include('pokemon.pl').
-:- dynamic(pokeball/3).
 
 calculate_catch_rate(Name, Rate) :-
     pokemon(Name, Rarity, _, HP, _, _, _, _, _, _),
