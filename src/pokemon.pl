@@ -18,7 +18,7 @@ pokemon(articuno, legendary, ice, 60, 28, 35, gust, ice_shard, 0, none).
 % enemypokemon(Id, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level).
 :- dynamic(enemypokemon/11).
 % party([]). (array yang berisi mypokemon di party)
-:- dynamic(party/1). (array isi mypokemon dari)
+:- dynamic(party/1).
 % remaining_moves(N) jumlah sisa langkah yang bisa digunakan
 :- dynamic(remaining_moves/1).
 % inventory(List). (daftar item yang dimiliki player atau bag)

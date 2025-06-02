@@ -4,13 +4,24 @@ init_party :-
     retractall(party(_)),
     assertz(party([])).
 
+/* Show Party */
 show_party :-
-    party(List),
-    ( List = [] ->
+    party(PartyList),
+    (   PartyList = [] ->
         write('Party kosong.'), nl
-    ; write('Party aktif:'), nl,
-      print_party(List)
-    ).
+    ;   write('Party aktif:'), nl,
+        forall(
+            member(Mon, PartyList),
+            (
+                mypokemon(Mon, Name, CurHp, MaxHp, _, _, _, _, _, _, Level, Exp, _),
+                write('- '), write(Name),
+                write(' (HP: '), write(CurHp), write('/'), write(MaxHp), write(', Lv: '), write(Level), write(', Exp: '), write(Exp), write(')'), nl,
+                show_pokemon_detail(Name)
+            )
+        )
+    ), !.
+show_party :-
+    write('Party kosong.'), nl.
 
 print_party([]).
 print_party([mypokemon(_, Name, CurHp, _, _, _, _, _, _, _, Lvl, Exp, _)|T]) :-
