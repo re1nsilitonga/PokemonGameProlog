@@ -8,34 +8,31 @@ show_party :-
     (   PartyList = [] ->
         write('Party kosong.'), nl
     ;   write('Party aktif:'), nl,
-        forall(
-            member(Mon, PartyList),
-            (
-                mypokemon(Mon, Name, CurHp, MaxHp, _, _, _, _, _, _, Level, Exp, _),
-                write('- '), write(Name),
-                write(' (HP: '), write(CurHp), write('/'), write(MaxHp), write(', Lv: '), write(Level), write(', Exp: '), write(Exp), write(')'), nl,
-                show_pokemon_detail(Name)
-            )
-        )
+        print_party(PartyList)  % Menggunakan print_party yang sudah ada
     ), !.
 show_party :-
     write('Party kosong.'), nl.
 
 print_party([]).
-print_party([mypokemon(_, Name, CurHp, _, _, _, _, _, _, _, Lvl, Exp, _)|T]) :-
-    write('- '), write(Name), write(' (HP: '), write(CurHp),
+print_party([mypokemon(_, Name, CurHp, MaxHp, _, _, _, _, _, _, Lvl, Exp, _)|T]) :-
+    write('- '), write(Name), write(' (HP: '), write(CurHp), write('/'), write(MaxHp),
     write(', Lv: '), write(Lvl), write(', Exp: '), write(Exp), write(')'), nl,
     print_party(T).
 
+/* party.pl */
 add_to_party(Mon) :-
     party(Party),
     length_list(Party, Len),
     ( Len < 4 ->
-        append_list(Party, [Mon], NewParty),
-        retract(party(Party)),
-        assertz(party(NewParty)),
         Mon = mypokemon(_, Name, _, _, _, _, _, _, _, _, _, _, _),
-        write(Name), write(' dimasukkan ke party.'), nl
+        ( member(mypokemon(_, Name, _, _, _, _, _, _, _, _, _, _, _), Party) ->
+            write(Name), write(' sudah ada di party!'), nl
+        ;
+            append_list(Party, [Mon], NewParty),
+            retract(party(Party)),
+            assertz(party(NewParty)),
+            write(Name), write(' dimasukkan ke party.'), nl
+        )
     ; write('Party penuh! Tidak bisa menambahkan.'), nl
     ).
 
