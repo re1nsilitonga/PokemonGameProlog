@@ -31,12 +31,6 @@ show_intro :-
     printMerah('                        ⠀⠀⠀⠀⠀⠀⠉⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀'),
     nl,
     write('                   Selamat datang di Dunia Pokemon!           '), nl,
-    nl,
-    write('Deskripsi Game:'), nl,
-    write('- Petualangan Pokemon berbasis teks.'), nl,
-    write('- Pilih 2 Pokemon common level 1 sebagai starter.'), nl,
-    write('- Eksplorasi map 8x8, tangkap, dan bertarung!'), nl,
-    write('- Selesaikan quest, kumpulkan item, dan kalahkan boss!'), nl,
     nl.
 
 /* Menu Utama */
@@ -87,32 +81,49 @@ start_game :-
     write('Game sudah dimulai!'), nl.
 
 /* Starter Pokémon */
+starter_list([charmander, squirtle, pidgey]).
+
+/* Starter selection (tanpa random, duplikat diperbolehkan) */
 give_starter_pokemon :-
-    write('Pilih 2 starter Pokemon (pisahkan dengan koma, huruf kecil):'), nl,
-    write('1. charmander'), nl,
-    write('2. squirtle'), nl,
-    write('3. pidgey'), nl,
-    write('Contoh input: charmander, pidgey'), nl,
-    read(Input),
-    (   parse_starter_input(Input, Poke1, Poke2),
-        pokemon(Poke1, _, _, _, _, _, _, _, _, _),
-        pokemon(Poke2, _, _, _, _, _, _, _, _, _),
-        Poke1 \= Poke2 ->
-        create_mypokemon(Poke1, M1),
-        create_mypokemon(Poke2, M2),
+    starter_list(Choices),
+    write('Starter yang tersedia: '), nl,
+    write_list_with_index(Choices, 1),
+    nl,
+    write('Pilih dua starter (input nomor, contoh: 1,3): '), nl,
+    read((I1, I2)),
+    (   nth1(I1, Choices, Poke1),
+        nth1(I2, Choices, Poke2) ->
+        input_unique_name(Poke1, Name1, []),
+        input_unique_name(Poke2, Name2, [Name1]),
+        create_mypokemon(Poke1, Name1, M1),
+        create_mypokemon(Poke2, Name2, M2),
         add_to_party(M1),
         add_to_party(M2),
-        write(Poke1), write(' dan '), write(Poke2), write(' telah ditambahkan ke party Anda!'), nl
-    ;   write('Input tidak valid atau Pokemon tidak dikenal, coba lagi.'), nl,
-        give_starter_pokemon
+        write(Name1), write(' ('), write(Poke1), write(') dan '),
+        write(Name2), write(' ('), write(Poke2), write(') telah ditambahkan ke party Anda!'), nl
+    ;   write('Input tidak valid. Coba lagi.'), nl,
+        give_starter_pokemon).
+
+/* Tampilkan list dengan nomor */
+write_list_with_index([], _).
+write_list_with_index([H|T], N) :-
+    write(N), write('. '), write(H), nl,
+    N1 is N + 1,
+    write_list_with_index(T, N1).
+
+/* Input nama unik */
+input_unique_name(Species, Name, ExistingNames) :-
+    format('Beri nama untuk ~w: ', [Species]),
+    read(UserName),
+    ( member(UserName, ExistingNames) ->
+        write('Nama sudah digunakan, masukkan nama yang berbeda.'), nl,
+        input_unique_name(Species, Name, ExistingNames)
+    ;   Name = UserName
     ).
 
-/* Parse input starter */
-parse_starter_input(Input, Poke1, Poke2) :-
-    (   Input = (A, B) -> Poke1 = A, Poke2 = B
-    ;   Input =.. [','|[A,B]] -> Poke1 = A, Poke2 = B
-    ;   fail
-    ).
+/* Membuat mypokemon */
+create_mypokemon(Species, CustomName, mypokemon(_, Species, HP, HP, Atk, Atk, Def, Def, Skill1, Skill2, 1, 0, CustomName)) :-
+    pokemon(Species, _, _, HP, Atk, Def, Skill1, Skill2, _, _).
 
 /* Help */
 help :-

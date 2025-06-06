@@ -1,17 +1,29 @@
 init_bag :-
     retractall(bag(_)),
-    assertz(bag([])).
+    create_pokeballs(20, Pokeballs),
+    assertz(bag(Pokeballs)).
+
+create_pokeballs(0, []) :- !.
+create_pokeballs(N, [pokeball|T]) :-
+    N > 0,
+    N1 is N - 1,
+    create_pokeballs(N1, T).
+
+add_to_bag(pokeball) :-
+    bag(Bag),
+    count_pokeballs(Bag, Count),
+    Count >= 20,
+    !,
+    write('Anda sudah memiliki maksimal 20 pokeball!'), nl.
 
 add_to_bag(Item) :-
     bag(Bag),
-    length_list(Bag, Len),
-    ( Len < 40 ->
-        append_list(Bag, [Item], NewBag),
-        retract(bag(Bag)),
-        assertz(bag(NewBag)),
-        write(Item), write(' ditambahkan ke tas.'), nl
-    ; write('Tas penuh! Tidak bisa menambahkan item lagi.'), nl
-    ).
+    length(Bag, Len),
+    Len < 40,
+    append(Bag, [Item], NewBag),
+    retract(bag(Bag)),
+    assertz(bag(NewBag)),
+    write('Berhasil ditambahkan ke tas.'), nl.
 
 remove_from_bag(Item) :-
     bag(Bag),
@@ -19,22 +31,47 @@ remove_from_bag(Item) :-
     retract(bag(Bag)),
     assertz(bag(NewBag)),
     write(Item), write(' dihapus dari tas.'), nl,
-    !.  % Tambahkan cut untuk mencegah backtracking ke klausa kedua
+    !.
 
 remove_from_bag(Item) :-
     write('Item '), write(Item), write(' tidak ditemukan di tas.'), nl,
-    fail.  % Tambahkan fail untuk mencegah return true setelah pesan error
+    fail.
 
 /* Show Bag */
 show_bag :-
     bag(Bag),
-    (   Bag = [] ->
-        write('Tas kosong.'), nl
-    ;   write('Isi tas:'), nl,
-        forall(member(Item, Bag), (write('- '), write(Item), nl))
-    ), !.
-show_bag :-
-    write('Tas kosong.'), nl.
+    count_items(Bag, ItemCounts),
+    write('════════════════════════════════════════════════'), nl,
+    write('                    YOUR BAG                    '), nl,
+    write('════════════════════════════════════════════════'), nl,
+    display_bag_items(ItemCounts),
+    write('════════════════════════════════════════════════'), nl.
+
+count_items([], []).
+count_items([H|T], Counts) :-
+    count_items(T, Counts1),
+    ( select((H-N), Counts1, Rest) ->
+        N1 is N + 1,
+        Counts = [(H-N1)|Rest]
+    ; Counts = [(H-1)|Counts1]
+    ).
+
+display_bag_items([]).
+display_bag_items([(Item-Count)|T]) :-
+    ( Item == pokeball ->
+        write('  • POKÉBALLS: '), write(Count),
+        (Count < 10 -> write(' ') ; true),
+        write('                        '), nl
+    ; atom(Item) ->
+        write('  • '), write(Item), write(': '), write(Count),
+        (Count < 10 -> write(' ') ; true),
+        write('                           '), nl
+    ; Item = mypokemon(_,Name,_,_,_,_,_,_,_,_,Level,_,_) ->
+        write('  • '), write(Name), write(' (Lv.'), 
+        (Level < 10 -> write(' ') ; true), write(Level),
+        write(')                      '), nl
+    ),
+    display_bag_items(T).
 
 /* Show Pokemon Detail */
 show_pokemon_detail(Name) :-
