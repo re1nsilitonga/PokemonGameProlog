@@ -16,43 +16,25 @@ add_to_bag(Item) :-
 remove_from_bag(Item) :-
     bag(Bag),
     remove_item(Bag, Item, NewBag),
-    !,
     retract(bag(Bag)),
     assertz(bag(NewBag)),
-    write(Item), write(' dihapus dari tas.'), nl.
+    write(Item), write(' dihapus dari tas.'), nl,
+    !.  % Tambahkan cut untuk mencegah backtracking ke klausa kedua
 
 remove_from_bag(Item) :-
-    write('Item '), write(Item), write(' tidak ditemukan di tas.'), nl.
+    write('Item '), write(Item), write(' tidak ditemukan di tas.'), nl,
+    fail.  % Tambahkan fail untuk mencegah return true setelah pesan error
 
 /* Show Bag */
 show_bag :-
-    inventory(List),
-    (   List = [] ->
+    bag(Bag),
+    (   Bag = [] ->
         write('Tas kosong.'), nl
     ;   write('Isi tas:'), nl,
-        forall(member(Item, List), (write('- '), write(Item), nl))
+        forall(member(Item, Bag), (write('- '), write(Item), nl))
     ), !.
 show_bag :-
     write('Tas kosong.'), nl.
-
-/* Show Party */
-show_party :-
-    party(PartyList),
-    (   PartyList = [] ->
-        write('Party kosong.'), nl
-    ;   write('Party aktif:'), nl,
-        forall(
-            member(Mon, PartyList),
-            (
-                mypokemon(Mon, Name, CurHp, MaxHp, _, _, _, _, _, _, Level, Exp, _),
-                write('- '), write(Name),
-                write(' (HP: '), write(CurHp), write('/'), write(MaxHp), write(', Lv: '), write(Level), write(', Exp: '), write(Exp), write(')'), nl,
-                show_pokemon_detail(Name)
-            )
-        )
-    ), !.
-show_party :-
-    write('Party kosong.'), nl.
 
 /* Show Pokemon Detail */
 show_pokemon_detail(Name) :-

@@ -42,26 +42,31 @@ show_intro :-
 /* Menu Utama */
 main_menu :-
     show_intro,
-    repeat,
-    write('Menu Utama:'), nl,
-    write('1. Mulai Game'), nl,
-    write('2. Bantuan'), nl,
-    write('3. Keluar'), nl,
-    write('Pilih menu (1-3): '),
-    read(Menu),
-    handle_menu(Menu), !.
+    show_game_info,
+    show_command_list,
+    nl,
+    write('Ketik \'start_game.\' untuk memulai petualangan Anda!'), nl,
+    nl.
 
-handle_menu(1) :-
-    (   game_started ->
-        write('Game sudah dimulai!'), nl
-    ;   start_game
-    ).
-handle_menu(2) :-
-    help, fail.
-handle_menu(3) :-
-    write('Terima kasih telah bermain!'), nl, halt.
-handle_menu(_) :-
-    write('Pilihan tidak valid.'), nl, fail.
+show_game_info :-
+    write('Deskripsi Game:'), nl,
+    write('- Petualangan Pokemon berbasis teks.'), nl,
+    write('- Pilih 2 Pokemon common level 1 sebagai starter.'), nl,
+    write('- Eksplorasi map 8x8, tangkap, dan bertarung!'), nl,
+    write('- Selesaikan quest, kumpulkan item, dan kalahkan boss!'), nl,
+    nl.
+
+show_command_list :-
+    write('Daftar perintah:'), nl,
+    write('1. start_game.           : Memulai permainan'), nl,
+    write('2. help.                 : Menampilkan bantuan'), nl,
+    write('3. show_bag.             : Menampilkan isi tas'), nl,
+    write('4. show_party.           : Menampilkan party aktif'), nl,
+    write('5. add_to_bag(Item).     : Menambahkan item ke tas'), nl,
+    write('6. remove_from_bag(Item).: Menghapus item dari tas'), nl,
+    write('7. attempt_catch(Name).  : Mencoba menangkap Pokemon (dengan pokeball)'), nl,
+    write('8. use_potion(Name, Type). : Menggunakan potion pada Pokemon'), nl,
+    nl.
 
 /* Inisialisasi Game */
 start_game :-
@@ -112,14 +117,14 @@ parse_starter_input(Input, Poke1, Poke2) :-
 help :-
     nl,
     write('Daftar perintah:'), nl,
-    write('- start_game.           : Memulai permainan'), nl,
-    write('- help.                 : Menampilkan bantuan'), nl,
-    write('- show_bag.             : Menampilkan isi tas'), nl,
-    write('- show_party.           : Menampilkan party aktif'), nl,
-    write('- add_to_bag(Item).     : Menambahkan item ke tas'), nl,
-    write('- remove_from_bag(Item).: Menghapus item dari tas'), nl,
-    write('- attempt_catch(Name).  : Mencoba menangkap Pokemon (dengan pokeball)'), nl,
-    write('- use_potion(Name, Type). : Menggunakan potion pada Pokemon'), nl,
+    write('1. start_game.           : Memulai permainan'), nl,
+    write('2. help.                 : Menampilkan bantuan'), nl,
+    write('3. show_bag.             : Menampilkan isi tas'), nl,
+    write('4. show_party.           : Menampilkan party aktif'), nl,
+    write('5. add_to_bag(Item).     : Menambahkan item ke tas'), nl,
+    write('6. remove_from_bag(Item).: Menghapus item dari tas'), nl,
+    write('7. attempt_catch(Name).  : Mencoba menangkap Pokemon (dengan pokeball)'), nl,
+    write('8. use_potion(Name, Type). : Menggunakan potion pada Pokemon'), nl,
     nl.
 
 /* Entry Point Default */
