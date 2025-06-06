@@ -72,6 +72,7 @@ start_game :-
     write('Ketik `help.` untuk melihat perintah yang tersedia.'), nl,
     assertz(game_started),
     init_bag,
+    init_map,
     init_party,
     give_starter_pokemon.
 
