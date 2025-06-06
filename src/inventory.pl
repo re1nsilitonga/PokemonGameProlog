@@ -1,5 +1,3 @@
-:- include('pokemon.pl').
-
 init_bag :-
     retractall(bag(_)),
     assertz(bag([])).

@@ -1,6 +1,3 @@
-:- include('pokemon.pl').
-
-% encounter_active(PokemonName, Level)
 :- dynamic(encounter_active/2).
 
 % Memicu encounter jika berada di tile tertentu

@@ -1,5 +1,3 @@
-:- include('pokemon.pl').
-
 calculate_catch_rate(Name, Rate) :-
     pokemon(Name, Rarity, _, HP, _, _, _, _, _, _),
     ( Rarity = legendary -> Base is 10

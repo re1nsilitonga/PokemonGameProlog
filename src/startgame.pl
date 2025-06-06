@@ -1,5 +1,3 @@
-:- dynamic(game_started/0).
-
 /* ASCII Art dan Intro */
 show_intro :-
     nl,

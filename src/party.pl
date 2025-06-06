@@ -1,5 +1,3 @@
-:- include('pokemon.pl').
-
 init_party :-
     retractall(party(_)),
     assertz(party([])).
