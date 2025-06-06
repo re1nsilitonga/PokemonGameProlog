@@ -1,133 +1,335 @@
 %TYPING AND MOVESETS (Along with effects)
+:- include('pokemon.pl').
+% mypokemon(Idx, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level, Exp, NewName, CurEffects).
+% :- dynamic(mypokemon/14).
+% enemypokemon(Id, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level, _, _, CurEffects).
+:- dynamic(enemypokemon/14).
 
-	% skill(Nama, Tipe, Power, Efek, Peluang)
-	% Keterangan:
-	% - Efek: none, burn, atk_down, paralyze, heal_40_sleep, dot_5
-	% - Peluang: dalam persen, 100 jika pasti (Untuk status effect)
-		skill(tackle, normal, 35, none, 0).
-		skill(scratch, normal, 35, none, 0).
-		skill(ember, fire, 40, burn, 10).
-		skill(water_gun, water, 40, none, 0).
-		skill(gust, flying, 30, none, 0).
-		skill(fire_spin, fire, 35, dot_5, 100).
-		skill(bubble, water, 30, atk_down, 10).
-		skill(thunder_shock, electric, 40, paralyze, 10).
-		skill(quick_attack, normal, 30, none, 0).
-		skill(rock_throw, rock, 50, none, 0).
-		skill(rest, normal, 0, heal_40_sleep, 100).
-		skill(ice_shard, ice, 40, none, 0).
+% TODO:
+% - Sistem Party Pokemon
+% - Call ke fungsi level-up
+% - Call ke fungsi nangkap Pokemon
+% - Modifikasi mypokemon dan enemypokemon untuk memasukkan efek status, samakan yang disini dengan yang ada di pokemon.pl
 
-	% TYPING
-	% Fire
+% skill(Nama, Tipe, Power, Efek)
+% Keterangan:
+% - Efek: none, burn, atk_down, paralyze, heal_40_sleep, dot_5
+% - Peluang: dalam persen, 100 jika pasti (Untuk status effect)
+	skill(attack, normal, 1, none).
+	skill(tackle, normal, 35, none).
+	skill(scratch, normal, 35, none).
+	skill(ember, fire, 40, burn).
+	skill(water_gun, water, 40, none).
+	skill(gust, flying, 30, none).
+	skill(fire_spin, fire, 35, dot_5).
+	skill(bubble, water, 30, atk_down).
+	skill(thunder_shock, electric, 40, paralyze).
+	skill(quick_attack, normal, 30, none).
+	skill(rock_throw, rock, 50, none).
+	skill(rest, normal, 0, heal_40_sleep).
+	skill(ice_shard, ice, 40, none).
+
+% TYPING
 	super_effective(fire, ice).
+	super_effective(water, fire).
+	super_effective(water, rock).
+	super_effective(electric, water).
+	super_effective(electric, flying).
+	super_effective(rock, fire).
+	super_effective(rock, flying).
+	super_effective(rock, ice).
+	super_effective(ice, flying).
+
+	not_effective(water, electric).
+	not_effective(water, water).
 	not_effective(fire, water).
 	not_effective(fire, rock).
 	not_effective(fire, fire).
-
-	% Water
-    super_effective(water, fire).
-	super_effective(water, rock).
-	not_effective(water, electric).
-	not_effective(water, water).
-
-	% Electric
-    super_effective(electric, water).
-	super_effective(electric, flying).
 	not_effective(electric, electric).
 	not_effective(electric, rock).
-
-	% flying
-	not_effective(flying, electric).
 	not_effective(flying, rock).
 	not_effective(flying, ice).
-
-	% Rock
-    super_effective(rock, fire).
-	super_effective(rock, flying).
-	super_effective(rock, ice).
+	not_effective(flying, electric).
 	not_effective(rock, water).
 	not_effective(rock, rock).
-
-	% Ice
-    super_effective(ice, flying).
 	not_effective(ice, fire).
 	not_effective(ice, rock).
 	not_effective(ice, water).
 	not_effective(ice, ice).
-
-	% Normal
 	not_effective(normal, rock).
 
-	% effectiveness_multiplier(AttackType, TargetType, Multiplier)
+% effectiveness_multiplier(AttackType, TargetType, Multiplier)
 	effectiveness_multiplier(A, B, 1.5) :- super_effective(A, B), !.
 	effectiveness_multiplier(A, B, 0.5) :- not_effective(A, B), !.
 	effectiveness_multiplier(_, _, 1.0).  % Netral
-	
-	% DAMAGE CALCS
-	% damage(Power, AtkPenyerang, DefBertahan, TipeSkill, TipeTarget, Damage)
+
+% DAMAGE CALCS
+% damage(Power, AtkPenyerang, DefBertahan, TipeSkill, TipeTarget, Damage)
 	damage(Power, Atk, Def, TipeSkill, TipeTarget, Damage) :-
 		effectiveness_multiplier(TipeSkill, TipeTarget, Modifier),
 		BaseDamage is (Power * Atk / Def) * 0.2,
 		Damage is round(BaseDamage *  Modifier).
 
+% -- HANDLING EFFECTS --
 
-	% STATUS EFFECTS
-	% apply_effect(Skill, TargetBefore, TargetAfter)
-	apply_effect(Skill, pokemon(Nama, HP, MaxHP, ATK, Status, Effects), pokemon(Nama, HP2, MaxHP, ATK2, Status2, NewEffects)) :-
-		skill(Skill, _, _, _, Efek, Chance),
-		maybe(Chance),  % probabilitas efek
-		apply_skill_effect(Efek, pokemon(Nama, HP, MaxHP, ATK, Status, Effects), 
-								 pokemon(Nama, HP2, MaxHP, ATK2, Status2, NewEffects)), !.
-		% Kalau efek tidak terjadi (karena chance gagal)
-		apply_effect(_, Pokemon, Pokemon).
+% STATUS EFFECTS
+% apply_effect(Skill, TargetBefore, TargetAfter)
+	apply_effect(Skill, BPBefore, BPAfter) :-
+		skill(Skill, _, _, Efek),
+		apply_skill_effect(Efek, BPBefore, BPAfter), !.
+	apply_effect(_, BP, BP).
 
-	% Burn: -3 HP/turn selama 2 turn
-	apply_skill_effect(burn, pokemon(N, HP, MaxHP, ATK, Status, Effects),
-							 pokemon(N, HP, MaxHP, ATK, Status, [burn(2)|Effects])).
+% DOT -3 HP/turn selama 2 turn
+	apply_skill_effect(burn, battlepokemon(Idx, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level, Exp, NewName, CurEffects), 
+    	battlepokemon(Idx, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level, Exp, NewName, [dot(3,2)|CurEffects])).
 
-	% Damage Over Time -5 HP/turn selama 2 turn
-	apply_skill_effect(dot_5, pokemon(N, HP, MaxHP, ATK, Status, Effects),
-							 pokemon(N, HP, MaxHP, ATK, Status, [dot(5,2)|Effects])).
+% DOT -5 HP/turn selama 2 turn
+	apply_skill_effect(dot_5, battlepokemon(Idx, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level, Exp, NewName, CurEffects), 
+    	battlepokemon(Idx, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level, Exp, NewName, [dot(5,2)|CurEffects])).
 
-	% Paralyze: 20% gagal serang
-	apply_skill_effect(paralyze, pokemon(N, HP, MaxHP, ATK, _, Effects),
-							  pokemon(N, HP, MaxHP, ATK, paralyze, Effects)).
+% Paralyze: 20% gagal serang
+	apply_skill_effect(paralyze, battlepokemon(Idx, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level, Exp, NewName, CurEffects), 
+    	battlepokemon(Idx, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level, Exp, NewName, [paralyze|CurEffects])).
 
-	% ATK Down: -3 ATK permanen (selama battle)
-	apply_skill_effect(atk_down, pokemon(N, HP, MaxHP, ATK, Status, Effects),
-							  pokemon(N, HP, MaxHP, ATK2, Status, Effects)) :-
-		ATK2 is max(0, ATK - 3).  % pastikan tidak negatif
+% ATK Down: -3 ATK permanen (selama battle)
+	apply_skill_effect(atk_down, battlepokemon(Idx, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level, Exp, NewName, CurEffects), 
+    	battlepokemon(Idx, Name, CurHp, MaxHp, NewAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level, Exp, NewName, CurEffects)) :-
+    	NewAtk is max(1, CurAtk - 3).  % Minimal di atas satu
 
-	% Heal 40% Max HP dan tidur 1 turn
-	apply_skill_effect(heal_40_sleep, pokemon(N, HP, MaxHP, ATK, _, Effects),
-								 pokemon(N, NewHP, MaxHP, ATK, sleep(1), Effects)) :-
+	apply_skill_effect(none, BP, BP).
+
+% process_effects(TargetBefore, TargetAfter)
+process_effects(
+    battlepokemon(I, N, CurHP, MaxHP, CurATK, MaxATK, CurDEF, MaxDEF, S1, S2, Lvl, Exp, Nick, EffectsBefore),
+    battlepokemon(I, N, NewHP, MaxHP, CurATK, MaxATK, CurDEF, MaxDEF, S1, S2, Lvl, Exp, Nick, EffectsAfter)
+) :-
+    process_dot_effects(EffectsBefore, CurHP, NewHP, EffectsAfter).
+
+% Tidak ada efek
+process_dot_effects([], HP, HP, []).
+
+% Efek dot: kurangi HP, kurangi durasi, simpan kembali jika masih aktif
+process_dot_effects([dot(Dur, Dmg)|Rest], CurHP, FinalHP, [dot(NewDur, Dmg)|RestEff]) :-
+    NewHP is max(0, CurHP - Dmg),
+    NewDur is Dur - 1,
+    NewDur > 0,
+    process_dot_effects(Rest, NewHP, FinalHP, RestEff).
+
+% Efek dot habis durasi, jangan disimpan
+process_dot_effects([dot(Dur, Dmg)|Rest], CurHP, FinalHP, RestEff) :-
+    NewHP is max(0, CurHP - Dmg),
+    NewDur is Dur - 1,
+    NewDur =< 0,
+    process_dot_effects(Rest, NewHP, FinalHP, RestEff).
+
+% Efek lain tidak diproses, tapi tetap disimpan
+process_dot_effects([E|Rest], CurHP, FinalHP, [E|RestEff]) :-
+    E \= dot(_, _),
+    process_dot_effects(Rest, CurHP, FinalHP, RestEff).
+
+% --- Skill Use ---
+use_skill_to_enemy(Skill) :-
+  	write('Kamu menggunakan skill: '), write(Skill), write('!'), nl,
+	(Skill = rest ->
+		write('Pokemon kamu beristirahat dan memulihkan 40% HP, namun tidak bisa menyerang pada giliran ini.'), nl,
+		mypokemon(I, Name, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects),
 		Heal is round(0.4 * MaxHP),
-		TempHP is HP + Heal,
-		NewHP is min(MaxHP, TempHP).
-		
-		
-	% PROSES EFEK YANG SEDANG ADA
-	% Base case: tidak ada efek
-	process_effects([], HP, HP, Status, Status, []).
+		NewHP is min(MaxHP, HP + Heal),
+		retract(mypokemon(I, Name, _, _, _, _, _, _, _, _, _, _, _, _)),
+		asserta(mypokemon(I, Name, NewHP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects))
+	;
+		enemypokemon(I, Name, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects),
+		mypokemon(_, AttackerName, _, _, IncomingATK, _, _, _, _, _, _, _, _, _),
+		skill(Skill, TypeSerangan, Power, _),
+		pokemon(Name, _, TypeBertahan, _, _, _, _, _, _, _),
+		damage(Power, IncomingATK, DEF, TypeSerangan, TypeBertahan, FinalDamage),
+		format('~w melakukan ~w damage!\n', [AttackerName, FinalDamage]),
+		NewHP is max(0, HP - FinalDamage),
 
-	% Burn: -3 HP/turn, durasinya dikurang 1
-	process_effects([burn(Dur)|Rest], HP1, HP3, Status1, Status3, [burn(Dur1)|RestProcessed]) :-
-		HP2 is max(0, HP1 - 3),
-		Dur1 is Dur - 1,
-		process_effects(Rest, HP2, HP3, Status1, Status3, RestProcessed).
+		retract(enemypokemon(I, Name, _, _, _, _, _, _, _, _, _, _, _, _)),
+		apply_effect(Skill,
+			battlepokemon(I, Name, NewHP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects),
+			battlepokemon(I, Name, FinalHP, MaxHP, NewATK, MaxATK, NewDEF, MaxDEF, S1, S2, L, E, NN, NewEffects)),
+		asserta(enemypokemon(I, Name, FinalHP, MaxHP, NewATK, MaxATK, NewDEF, MaxDEF, S1, S2, L, E, NN, NewEffects))).
 
-	% DOT: -X HP/turn, durasinya dikurang 1
-	process_effects([dot(Dmg,Dur)|Rest], HP1, HP3, Status1, Status3, [dot(Dmg,Dur1)|RestProcessed]) :-
-		HP2 is max(0, HP1 - Dmg),
-		Dur1 is Dur - 1,
-		process_effects(Rest, HP2, HP3, Status1, Status3, RestProcessed).
+enemy_use_skill(Skill) :-
+	write('Musuh menggunakan skill: '), write(Skill), write('!'), nl,
+	(Skill = rest ->
+		write('Musuh beristirahat dan memulihkan 40% HP, namun tidak bisa menyerang pada giliran ini.'), nl,
+		enemypokemon(I, Name, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects),
+		Heal is round(0.4 * MaxHP),
+		NewHP is min(MaxHP, HP + Heal),
+		retract(enemypokemon(I, Name, _, _, _, _, _, _, _, _, _, _, _, _)),
+		asserta(enemypokemon(I, Name, NewHP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects))
+	;
+		mypokemon(I, Name, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects),
+		enemypokemon(_, AttackerName, _, _, IncomingATK, _, _, _, _, _, _, _, _, _),
+		skill(Skill, TypeSerangan, Power, _),
+		pokemon(Name, _, TypeBertahan, _, _, _, _, _, _, _),
+		damage(Power, IncomingATK, DEF, TypeSerangan, TypeBertahan, FinalDamage),
+		format('~w melakukan ~w damage!\n', [AttackerName, FinalDamage]),
+		NewHP is max(0, HP - FinalDamage),
 
-	% Sleep: gak bisa gerak sekali
-	process_effects([sleep(Dur)|Rest], HP1, HP3, sleep(Dur), NewStatus, [sleep(Dur1)|RestProcessed]) :-
-		Dur1 is Dur - 1,
-		process_effects(Rest, HP1, HP3, sleep(Dur), NewStatus, RestProcessed).
+		retract(mypokemon(I, Name, _, _, _, _, _, _, _, _, _, _, _, _)),
+		apply_effect(Skill,
+			battlepokemon(I, Name, NewHP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects),
+			battlepokemon(I, Name, FinalHP, MaxHP, NewATK, MaxATK, NewDEF, MaxDEF, S1, S2, L, E, NN, NewEffects)),
+		asserta(mypokemon(I, Name, FinalHP, MaxHP, NewATK, MaxATK, NewDEF, MaxDEF, S1, S2, L, E, NN, NewEffects))).
 
-	% Efek dkk
-	process_effects([E|Rest], HP1, HP3, Status1, Status3, [E|RestProcessed]) :-
-		process_effects(Rest, HP1, HP3, Status1, Status3, RestProcessed).
-		
+% --- Status Effect Handling ---
+process_my_effects :-
+    mypokemon(I, N, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects),
+    process_effects(
+        battlepokemon(I, N, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects),
+        battlepokemon(I, N, NewHP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, NewEffects)
+    ),
+	(NewHP =< HP-1 ->
+		Diff is HP - NewHP,
+		write('Pokemon kamu terkena efek status! HP berkurang '), write(Diff), nl; true),
+    retract(mypokemon(I, N, _, _, _, _, _, _, _, _, _, _, _, _)),
+    asserta(mypokemon(I, N, NewHP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, NewEffects)).
+
+process_enemy_effects :-
+    enemypokemon(I, N, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects),
+    process_effects(
+        battlepokemon(I, N, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects),
+        battlepokemon(I, N, NewHP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, NewEffects)
+    ),
+	(NewHP =< HP-1	 ->
+		Diff is HP - NewHP,
+		write('Pokemon lawan terkena efek status! HP berkurang '), write(Diff), nl;  true),
+    retract(enemypokemon(I, N, _, _, _, _, _, _, _, _, _, _, _, _)),
+    asserta(enemypokemon(I, N, NewHP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, NewEffects)).
+
+% --- Battle Engine Pokemon Prolog ---
+
+% Awal Pertarungan
+start_battle :-
+    write('--- Battle Start! ---'), nl,
+    battle_turn(player),
+	!.
+
+% --- Turn Handling ---
+battle_turn(player) :-
+    \+ is_battle_over,
+    display_hp,
+	mypokemon(_, Name, HP, MaxHP, ATK, MaxATK, _, MaxDEF, S1, S2, L, E, NN, Effects),
+	ResetDef is MaxDEF,
+	retract(mypokemon(_, Name, _, _, _, _, _, _, _, _, _, _, _, _)),
+	asserta(mypokemon(_, Name, HP, MaxHP, ATK, MaxATK, ResetDef, MaxDEF, S1, S2, L, E, NN, Effects)),
+    mypokemon(_, _, _, _, _, _, _, _, S1, S2, _, _, _, Effects),
+    (
+        member(paralyze, Effects) -> random(1, 101, Chance), (Chance > 20 -> CanAct = true ; CanAct = false)
+        ; CanAct = true
+    ),
+    (CanAct ->
+		write('Giliranmu! Pilih opsi: \n1. Attack\n2. Defend\n3. Skill'), nl,
+		write('Masukkan pilihan (1/2/3): '),
+		read(Choice),
+		(Choice = 1 -> 
+			write('Kamu memilih untuk menyerang!\n'),
+			use_skill_to_enemy(attack)
+		; Choice = 2 ->
+			write('Kamu memilih untuk bertahan!'),
+			format("Kamu memilih untuk bertahan! Pertahanan ~w meningkat 30 persen untuk 1 turn.\n", [Name]),
+			NewDEF is MaxDEF*130// 100, 
+			retract(mypokemon(I, Name, _, _, _, _, _, _, _, _, _, _, _, _)),
+			asserta(mypokemon(I, Name, HP, MaxHP, ATK, MaxATK, NewDEF, MaxDEF, S1, S2, L, E, NN, Effects))
+		; Choice = 3 ->
+			write('Kamu memilih untuk menggunakan skill!\n'),
+			write('Pilih skill: '), nl,
+			format("1. ~w\n2. ~w\n", [S1, S2]),
+			write('Masukkan pilihan (1/2): '),
+			read(SecondChoice), %wkwk lucu nama variabelnya
+			(SecondChoice = 1 -> ChosenSkill = S1 ; ChosenSkill = S2),
+			use_skill_to_enemy(ChosenSkill)
+		)
+    ;
+        write('PARALYZED! Pokemonmu tidak bisa bergerak!\n')
+    ),
+    process_my_effects,
+    process_enemy_effects,
+    battle_turn(enemy).
+
+battle_turn(enemy) :-
+    \+ is_battle_over,
+    display_hp,
+    write('Giliran musuh!\n'),
+    enemypokemon(_, Name, HP, MaxHP, ATK, MaxATK, _, MaxDEF, S1, S2, L, E, NN, Effects),
+	ResetDef is MaxDEF,
+	retract(enemypokemon(_, Name, _, _, _, _, _, _, _, _, _, _, _, _)),
+	asserta(enemypokemon(_, Name, HP, MaxHP, ATK, MaxATK, ResetDef, MaxDEF, S1, S2, L, E, NN, Effects)),
+    random(1, 5, Choice), 
+    (Choice = 1 -> enemy_use_skill(S1) ;
+	 Choice = 2 -> enemy_use_skill(S2) ;
+	 Choice = 3 -> enemy_use_skill(attack) ;
+	 Choice = 4 ->
+	 write('Musuh memilih untuk bertahan! Pertahanan meningkat 30 persen untuk 1 turn.\n'),
+	 NewDEF is MaxDEF*130// 100,
+	 retract(enemypokemon(_, Name, _, _, _, _, _, _, _, _, _, _, _, _)),
+	 asserta(enemypokemon(_, Name, HP, MaxHP, ATK, MaxATK, NewDEF, MaxDEF, S1, S2, L, E, NN, Effects))
+	),
+    process_my_effects,
+    process_enemy_effects,
+	write('Tekan Enter untuk melanjutkan... (Jika di GNU, pastikan ada sesuatu sebelum  E.G. a.)'), nl,
+    read(_),
+    battle_turn(player).
+
+battle_turn(_) :-
+    write('--- Battle Ended ---'), nl,
+    display_battle_result.
+
+% --- Display ---
+display_hp :-
+	write('=================================='), nl,
+	write('Status Pertarungan:'), nl,
+    mypokemon(_, Me, HP1, Max1, _, _, _, _, _, _, _, _, _, _),
+    enemypokemon(_, Enemy, HP2, Max2, _, _, _, _, _, _, _, _, _, _),
+    display_healthbar('Player', Me, HP1, Max1),
+	display_healthbar('Musuh', Enemy, HP2, Max2),
+	write('=================================='), nl.
+
+display_healthbar(Name, Namepokemon, HP, MaxHP) :-
+	Percent is (HP * 100) // MaxHP,
+	BarLength is (Percent * 20) // 100,
+	format('~w (~w)\n[', [Name, Namepokemon]),
+	repeat_write(BarLength, '|'),
+	Rest is 20 - BarLength,
+	repeat_write(Rest, '-'),
+	write('] '), write(Percent), write('%'), nl.
+
+repeat_write(0, _) :- !.
+repeat_write(N, Goal) :-
+    N > 0,
+    write(Goal),
+    N1 is N - 1,
+    repeat_write(N1, Goal).
+
+display_battle_result :-
+    mypokemon(_, Name1, HP1, _, _, _, _, _, _, _, _, _, _, _),
+    enemypokemon(_, Name2, HP2, _, _, _, _, _, _, _, _, _, _, _),
+    ( HP1 =< 0 -> format('~w telah kalah!\n', [Name1]), write('Kamu kalah...\n')
+    ; HP2 =< 0 -> format('~w telah dikalahkan!\n', [Name2]), write('Kamu menang!\n'), rewardexp).
+
+rewardexp :-
+    mypokemon(_, Name, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, Level, Exp, NewName, Effects),
+    enemypokemon(_, EnemyName, _, _, _, _, _, _, _, _, EnemyLevel, _, _, _),
+    pokemon(EnemyName,Rarity, _, _, _, _, _, _, _, _),  
+    (
+        Rarity = common -> ExpGain is 10
+        ; Rarity = rare -> ExpGain is 20
+        ; Rarity = epic -> ExpGain is 30
+        ; Rarity = legendary -> ExpGain is 50
+    ),
+	FinalGain is ExpGain + EnemyLevel * 2,
+    NewExp is Exp + FinalGain,
+    format('~w mendapatkan ~w EXP!\n', [Name, FinalGain]),
+    retract(mypokemon(_, Name, _, _, _, _, _, _, _, _, Level, Exp, NewName, Effects)),
+    asserta(mypokemon(_, Name, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, Level, NewExp, NewName, Effects)).
+    % Panggil fungsi untuk cek level up di sini 
+
+
+is_battle_over :-
+    mypokemon(_, _, HP1, _, _, _, _, _, _, _, _, _, _, _),
+    enemypokemon(_, _, HP2, _, _, _, _, _, _, _, _, _, _, _),
+    (HP1 =< 0 ; HP2 =< 0).
