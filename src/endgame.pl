@@ -34,3 +34,7 @@ trigger_final_boss_battle :-
     retractall(game_started),
     halt.
     
+exit :-
+    write('Terima kasih telah bermain Pokemon!'), nl,
+    write('Sampai jumpa lagi!'), nl,
+    halt.
