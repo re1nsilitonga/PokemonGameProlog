@@ -73,7 +73,7 @@ show_command_list :-
 startGame :-
     \+ game_started,
     randomize,
-    write('Masukkan nama Anda: '), read(Name),
+    inputNameHelper(Name),
     write('Selamat datang di Dunia Pokemon, '),
     write(Name),
     write('! Anda telah memulai petualangan baru.'), nl,
@@ -87,6 +87,20 @@ startGame :-
 startGame :-
     game_started,
     write('Game sudah dimulai!'), nl.
+
+/* Validasi input nama */
+inputNameHelper(Name) :-
+    write('Masukkan nama Anda: '),
+    read(UserInput),
+    (
+        atom(UserInput),
+        atom_chars(UserInput, [FirstChar|_]),
+        char_code(FirstChar, Code),
+        Code >= 97, Code =< 122  % 'a' to 'z'
+    ->  Name = UserInput
+    ;   printMerah('Nama harus dimulai dengan huruf kecil! Coba lagi.'), nl,
+        inputNameHelper(Name)
+    ).
 
 /* Starter Pokémon */
 starter_list([charmander, squirtle, pidgey]).
@@ -135,12 +149,25 @@ write_list_with_index([H|T], N) :-
 
 /* Input nama unik */
 input_unique_name(Species, Name, ExistingNames) :-
-    format('Beri nama untuk ~w: ', [Species]),
-    read(UserName),
+    inputPokemonNameHelper(UserName, Species),
     ( member(UserName, ExistingNames) ->
         write('Nama sudah digunakan, masukkan nama yang berbeda.'), nl,
         input_unique_name(Species, Name, ExistingNames)
     ;   Name = UserName
+    ).
+
+/* Validasi input nama pokemon */
+inputPokemonNameHelper(Name, Species) :-
+    format('Beri nama untuk ~w: ', [Species]),
+    read(UserInput),
+    (
+        atom(UserInput),
+        atom_chars(UserInput, [FirstChar|_]),
+        char_code(FirstChar, Code),
+        Code >= 97, Code =< 122  % 'a' to 'z'
+    ->  Name = UserInput
+    ;   printMerah('Nama harus dimulai dengan huruf kecil! Coba lagi.'), nl,
+        inputPokemonNameHelper(Name, Species)
     ).
 
 /* Help */
