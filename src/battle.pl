@@ -1,10 +1,12 @@
-% TYPING AND MOVESETS (Along with effects)
+%TYPING AND MOVESETS (Along with effects)
+% -- Battle Engine Pokemon Prolog --
+% mypokemon(Idx, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level, Exp, NewName, CurEffects).
+% enemypokemon(Id, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level, _, _, CurEffects).
+:- dynamic(enemypokemon/14).
+
 
 % TODO:
-% - Sistem Party Pokemon
-% - Call ke fungsi level-up
-% - Call ke fungsi nangkap Pokemon
-% - Modifikasi mypokemon dan enemypokemon untuk memasukkan efek status, samakan yang disini dengan yang ada di pokemon.pl
+% - Testing
 
 % skill(Nama, Tipe, Power, Efek)
 % Keterangan:
@@ -65,8 +67,23 @@
 		BaseDamage is (Power * Atk / Def) * 0.2,
 		Damage is round(BaseDamage *  Modifier).
 
-% -- HANDLING EFFECTS --
+% Replace a party member by CustomName
+replace_party_by_customname([], _, _, []).
+replace_party_by_customname([mypokemon(Idx, Name, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, Level, Exp, CustomName, Effects)|T], CustomName, NewPoke, [NewPoke|T]) :-
+    !.
+replace_party_by_customname([H|T], CustomName, NewPoke, [H|R]) :-
+    replace_party_by_customname(T, CustomName, NewPoke, R).
 
+% UPDATE PARTY
+update_party :-
+    mypokemon(_, Name, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, Level, Exp, CustomName, Effects),
+    party(PartyList),
+    NewPoke = mypokemon(_, Name, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, Level, Exp, CustomName, Effects),
+    replace_party_by_customname(PartyList, CustomName, NewPoke, NewParty),
+    retract(party(PartyList)),
+    assertz(party(NewParty)).
+
+% -- HANDLING EFFECTS --
 % STATUS EFFECTS
 % apply_effect(Skill, TargetBefore, TargetAfter)
 	apply_effect(Skill, BPBefore, BPAfter) :-
@@ -122,16 +139,17 @@ process_dot_effects([E|Rest], CurHP, FinalHP, [E|RestEff]) :-
     E \= dot(_, _),
     process_dot_effects(Rest, CurHP, FinalHP, RestEff).
 
+
 % --- Skill Use ---
 use_skill_to_enemy(Skill) :-
   	write('Kamu menggunakan skill: '), write(Skill), write('!'), nl,
 	(Skill = rest ->
 		write('Pokemon kamu beristirahat dan memulihkan 40% HP, namun tidak bisa menyerang pada giliran ini.'), nl,
-		mypokemon(I, Name, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects),
+		mypokemon(_, Name, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects),
 		Heal is round(0.4 * MaxHP),
 		NewHP is min(MaxHP, HP + Heal),
-		retract(mypokemon(I, Name, _, _, _, _, _, _, _, _, _, _, _, _)),
-		asserta(mypokemon(I, Name, NewHP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects))
+		retract(mypokemon(_, Name, _, _, _, _, _, _, _, _, _, _, _, _)),
+		asserta(mypokemon(_, Name, NewHP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects))
 	;
 		enemypokemon(I, Name, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects),
 		mypokemon(_, AttackerName, _, _, IncomingATK, _, _, _, _, _, _, _, _, _),
@@ -157,7 +175,7 @@ enemy_use_skill(Skill) :-
 		retract(enemypokemon(I, Name, _, _, _, _, _, _, _, _, _, _, _, _)),
 		asserta(enemypokemon(I, Name, NewHP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects))
 	;
-		mypokemon(I, Name, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects),
+		mypokemon(_, Name, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects),
 		enemypokemon(_, AttackerName, _, _, IncomingATK, _, _, _, _, _, _, _, _, _),
 		skill(Skill, TypeSerangan, Power, _),
 		pokemon(Name, _, TypeBertahan, _, _, _, _, _, _, _),
@@ -165,15 +183,15 @@ enemy_use_skill(Skill) :-
 		format('~w melakukan ~w damage!\n', [AttackerName, FinalDamage]),
 		NewHP is max(0, HP - FinalDamage),
 
-		retract(mypokemon(I, Name, _, _, _, _, _, _, _, _, _, _, _, _)),
+		retract(mypokemon(_, Name, _, _, _, _, _, _, _, _, _, _, _, _)),
 		apply_effect(Skill,
 			battlepokemon(I, Name, NewHP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects),
 			battlepokemon(I, Name, FinalHP, MaxHP, NewATK, MaxATK, NewDEF, MaxDEF, S1, S2, L, E, NN, NewEffects)),
-		asserta(mypokemon(I, Name, FinalHP, MaxHP, NewATK, MaxATK, NewDEF, MaxDEF, S1, S2, L, E, NN, NewEffects))).
+		asserta(mypokemon(_, Name, FinalHP, MaxHP, NewATK, MaxATK, NewDEF, MaxDEF, S1, S2, L, E, NN, NewEffects))).
 
 % --- Status Effect Handling ---
 process_my_effects :-
-    mypokemon(I, N, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects),
+    mypokemon(_, N, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects),
     process_effects(
         battlepokemon(I, N, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects),
         battlepokemon(I, N, NewHP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, NewEffects)
@@ -181,8 +199,8 @@ process_my_effects :-
 	(NewHP =< HP-1 ->
 		Diff is HP - NewHP,
 		write('Pokemon kamu terkena efek status! HP berkurang '), write(Diff), nl; true),
-    retract(mypokemon(I, N, _, _, _, _, _, _, _, _, _, _, _, _)),
-    asserta(mypokemon(I, N, NewHP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, NewEffects)).
+    retract(mypokemon(_, N, _, _, _, _, _, _, _, _, _, _, _, _)),
+    asserta(mypokemon(_, N, NewHP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, NewEffects)).
 
 process_enemy_effects :-
     enemypokemon(I, N, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects),
@@ -198,83 +216,69 @@ process_enemy_effects :-
 
 % --- Battle Engine Pokemon Prolog ---
 
-% Helper function to setup enemy pokemon from encounter
-setup_enemy_pokemon :-
-    encounter_active(Name, Level),
-    create_enemy_pokemon(Name, Level).
-
-% Create enemy pokemon structure
-create_enemy_pokemon(Species, Level) :-
-    pokemon(Species, _, _, HPBase, AtkBase, DefBase, Skill1, Skill2, _, _),
-    HP is HPBase + (Level * 2),
-    Atk is AtkBase + Level,
-    Def is DefBase + Level,
-    Exp = 0,
-    CurEffects = [],
-    retractall(enemypokemon(_, _, _, _, _, _, _, _, _, _, _, _, _, _)),
-    asserta(enemypokemon(1, Species, HP, HP, Atk, Atk, Def, Def, Skill1, Skill2, Level, Exp, Species, CurEffects)).
-
-% Setup player pokemon for battle (use first pokemon in party)
-setup_player_pokemon :-
-    party(PartyList),
-    get_first_active_pokemon(PartyList, PlayerPokemon),
-    PlayerPokemon = mypokemon(Idx, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level, Exp, NewName, CurEffects),
-    retractall(mypokemon(_, _, _, _, _, _, _, _, _, _, _, _, _, _)),
-    asserta(mypokemon(Idx, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level, Exp, NewName, CurEffects)).
-
-% Get first non-none pokemon from party
-get_first_active_pokemon([none|T], Pokemon) :-
-    get_first_active_pokemon(T, Pokemon).
-get_first_active_pokemon([Pokemon|_], Pokemon) :-
-    Pokemon \= none.
-get_first_active_pokemon([], _) :-
-    write('Tidak ada Pokemon aktif di party!'), nl,
-    fail.
-
 % Awal Pertarungan
 start_battle :-
     write('--- Battle Start! ---'), nl,
-    setup_enemy_pokemon,
-    setup_player_pokemon,
+    retractall(mypokemon(_, _, _, _, _, _, _, _, _, _, _, _, _, _)),
+    retractall(enemypokemon(_, _, _, _, _, _, _, _, _, _, _, _, _, _)),
+    % Memilih index 0, jika index 0 ma
+    party(PartyList),
+    (   PartyList = [] ->
+        write('Tidak ada Pokemon di party! Pertarungan tidak bisa dimulai.'), nl, fail
+    ;   findall(mypokemon(Idx, Species, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, S1, S2, Lvl, Exp, CustomName, Effects), 
+                (member(mypokemon(Idx, Species, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, S1, S2, Lvl, Exp, CustomName, Effects), PartyList), 
+                 CurHp > 0), AliveList),
+        (   AliveList = [] ->
+            write('Semua Pokemon di party sudah mati! Pertarungan tidak bisa dimulai.'), nl, fail
+        ;   AliveList = [mypokemon(Idx, Species, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, S1, S2, Lvl, Exp, CustomName, Effects)|_],
+            retractall(mypokemon(_, _, _, _, _, _, _, _, _, _, _, _, _, _)),
+            asserta(mypokemon(Idx, Species, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, S1, S2, Lvl, Exp, CustomName, Effects))
+        )
+    ),
+    player_pos(X,Y),
+    pokemon_on_tile(Name, _, X, Y, Level),
+	pokemon(Name, _, _, BaseHP, BaseATK, BaseDEF, Skill1, Skill2, _, _),
+	MaxHP is BaseHP + Level * 2, MaxATK is BaseATK + Level * 1, MaxDEF is BaseDEF + Level * 1,
+	Effects = [],
+	asserta(enemypokemon(0, Name, MaxHP, MaxHP, MaxATK, MaxATK, MaxDEF, MaxDEF, Skill1, Skill2, Level, 0, none, Effects)),
     battle_turn(player),
-    !.
+	!.
 
 % --- Turn Handling ---
 battle_turn(player) :-
     \+ is_battle_over,
     display_hp,
-    mypokemon(_, Name, HP, MaxHP, ATK, MaxATK, _, MaxDEF, S1, S2, L, E, NN, Effects),
-    ResetDef is MaxDEF,
-    retract(mypokemon(_, Name, _, _, _, _, _, _, _, _, _, _, _, _)),
-    asserta(mypokemon(_, Name, HP, MaxHP, ATK, MaxATK, ResetDef, MaxDEF, S1, S2, L, E, NN, Effects)),
+	mypokemon(Id, Name, HP, MaxHP, ATK, MaxATK, _, MaxDEF, S1, S2, L, E, NN, Effects),
+	ResetDef is MaxDEF,
+	retract(mypokemon(Id, Name, _, _, _, _, _, _, _, _, _, _, _, _)),
+	asserta(mypokemon(Id, Name, HP, MaxHP, ATK, MaxATK, ResetDef, MaxDEF, S1, S2, L, E, NN, Effects)),
     mypokemon(_, _, _, _, _, _, _, _, S1, S2, _, _, _, Effects),
     (
         member(paralyze, Effects) -> random(1, 101, Chance), (Chance > 20 -> CanAct = true ; CanAct = false)
         ; CanAct = true
     ),
     (CanAct ->
-        write('Giliranmu! Pilih opsi: \n1. Attack\n2. Defend\n3. Skill'), nl,
-        write('Masukkan pilihan (1/2/3): '),
-        read(Choice),
-        (Choice = 1 -> 
-            write('Kamu memilih untuk menyerang!\n'),
-            use_skill_to_enemy(attack)
-        ; Choice = 2 ->
-            write('Kamu memilih untuk bertahan!'),
-            format("Kamu memilih untuk bertahan! Pertahanan ~w meningkat 30 persen untuk 1 turn.\n", [Name]),
-            NewDEF is MaxDEF*130// 100, 
-            retract(mypokemon(I, Name, _, _, _, _, _, _, _, _, _, _, _, _)),
-            asserta(mypokemon(I, Name, HP, MaxHP, ATK, MaxATK, NewDEF, MaxDEF, S1, S2, L, E, NN, Effects))
-        ; Choice = 3 ->
-            write('Kamu memilih untuk menggunakan skill!\n'),
-            write('Pilih skill: '), nl,
-            format("1. ~w\n2. ~w\n", [S1, S2]),
-            write('Masukkan pilihan (1/2): '),
-            read(SecondChoice),
-			% kocak nama variabelnya
-            (SecondChoice = 1 -> ChosenSkill = S1 ; ChosenSkill = S2),
-            use_skill_to_enemy(ChosenSkill)
-        )
+		write('Giliranmu! Pilih opsi: \n1. Attack\n2. Defend\n3. Skill'), nl,
+		write('Masukkan pilihan (1/2/3): '),
+		read(Choice),
+		(Choice = 1 -> 
+			write('Kamu memilih untuk menyerang!\n'),
+			use_skill_to_enemy(attack)
+		; Choice = 2 ->
+			write('Kamu memilih untuk bertahan!'),
+			format("Kamu memilih untuk bertahan! Pertahanan ~w meningkat 30 persen untuk 1 turn.\n", [Name]),
+			NewDEF is MaxDEF*130// 100, 
+			retract(mypokemon(_, Name, _, _, _, _, _, _, _, _, _, _, _, _)),
+			asserta(mypokemon(_, Name, HP, MaxHP, ATK, MaxATK, NewDEF, MaxDEF, S1, S2, L, E, NN, Effects))
+		; Choice = 3 ->
+			write('Kamu memilih untuk menggunakan skill!\n'),
+			write('Pilih skill: '), nl,
+			format("1. ~w\n2. ~w\n", [S1, S2]),
+			write('Masukkan pilihan (1/2): '),
+			read(SecondChoice), %wkwk lucu nama variabelnya
+			(SecondChoice = 1 -> ChosenSkill = S1 ; ChosenSkill = S2),
+			use_skill_to_enemy(ChosenSkill)
+		)
     ;
         write('PARALYZED! Pokemonmu tidak bisa bergerak!\n')
     ),
@@ -287,45 +291,46 @@ battle_turn(enemy) :-
     display_hp,
     write('Giliran musuh!\n'),
     enemypokemon(_, Name, HP, MaxHP, ATK, MaxATK, _, MaxDEF, S1, S2, L, E, NN, Effects),
-    ResetDef is MaxDEF,
-    retract(enemypokemon(_, Name, _, _, _, _, _, _, _, _, _, _, _, _)),
-    asserta(enemypokemon(_, Name, HP, MaxHP, ATK, MaxATK, ResetDef, MaxDEF, S1, S2, L, E, NN, Effects)),
+	ResetDef is MaxDEF,
+	retract(enemypokemon(_, Name, _, _, _, _, _, _, _, _, _, _, _, _)),
+	asserta(enemypokemon(_, Name, HP, MaxHP, ATK, MaxATK, ResetDef, MaxDEF, S1, S2, L, E, NN, Effects)),
     random(1, 5, Choice), 
     (Choice = 1 -> enemy_use_skill(S1) ;
-     Choice = 2 -> enemy_use_skill(S2) ;
-     Choice = 3 -> enemy_use_skill(attack) ;
-     Choice = 4 ->
-     write('Musuh memilih untuk bertahan! Pertahanan meningkat 30 persen untuk 1 turn.\n'),
-     NewDEF is MaxDEF*130// 100,
-     retract(enemypokemon(_, Name, _, _, _, _, _, _, _, _, _, _, _, _)),
-     asserta(enemypokemon(_, Name, HP, MaxHP, ATK, MaxATK, NewDEF, MaxDEF, S1, S2, L, E, NN, Effects))
-    ),
+	 Choice = 2 -> enemy_use_skill(S2) ;
+	 Choice = 3 -> enemy_use_skill(attack) ;
+	 Choice = 4 ->
+	 write('Musuh memilih untuk bertahan! Pertahanan meningkat 30 persen untuk 1 turn.\n'),
+	 NewDEF is MaxDEF*130// 100,
+	 retract(enemypokemon(_, Name, _, _, _, _, _, _, _, _, _, _, _, _)),
+	 asserta(enemypokemon(_, Name, HP, MaxHP, ATK, MaxATK, NewDEF, MaxDEF, S1, S2, L, E, NN, Effects))
+	),
     process_my_effects,
     process_enemy_effects,
+	write('Tekan Enter untuk melanjutkan... (Jika di GNU, pastikan ada sesuatu sebelum  E.G. a.)'), nl,
+    read(_),
     battle_turn(player).
 
 battle_turn(_) :-
-    write('--- Battle Ended ---'), nl,
     display_battle_result.
 
 % --- Display ---
 display_hp :-
-    write('=================================='), nl,
-    write('Status Pertarungan:'), nl,
-    mypokemon(_, Me, HP1, Max1, _, _, _, _, _, _, _, _, _, _),
+	write('=================================='), nl,
+	write('Status Pertarungan:'), nl,
+    mypokemon(Id, Me, HP1, Max1, _, _, _, _, _, _, _, _, NN, _),
     enemypokemon(_, Enemy, HP2, Max2, _, _, _, _, _, _, _, _, _, _),
-    display_healthbar('Player', Me, HP1, Max1),
-    display_healthbar('Musuh', Enemy, HP2, Max2),
-    write('=================================='), nl.
+    display_healthbar(NN, Me, HP1, Max1),
+	display_healthbar('Musuh', Enemy, HP2, Max2),
+	write('=================================='), nl.
 
 display_healthbar(Name, Namepokemon, HP, MaxHP) :-
-    Percent is (HP * 100) // MaxHP,
-    BarLength is (Percent * 20) // 100,
-    format('~w (~w)\n[', [Name, Namepokemon]),
-    repeat_write(BarLength, '|'),
-    Rest is 20 - BarLength,
-    repeat_write(Rest, '-'),
-    write('] '), write(Percent), write('%'), nl.
+	Percent is (HP * 100) // MaxHP,
+	BarLength is (Percent * 20) // 100,
+	format('~w (~w)\n[', [Name, Namepokemon]),
+	repeat_write(BarLength, '|'),
+	Rest is 20 - BarLength,
+	repeat_write(Rest, '-'),
+	write('] '), write(Percent), write('%'), nl.
 
 repeat_write(0, _) :- !.
 repeat_write(N, Goal) :-
@@ -337,25 +342,108 @@ repeat_write(N, Goal) :-
 display_battle_result :-
     mypokemon(_, Name1, HP1, _, _, _, _, _, _, _, _, _, _, _),
     enemypokemon(_, Name2, HP2, _, _, _, _, _, _, _, _, _, _, _),
-    ( HP1 =< 0 -> format('~w telah kalah!\n', [Name1]), write('Kamu kalah...\n')
-    ; HP2 =< 0 -> format('~w telah dikalahkan!\n', [Name2]), write('Kamu menang!\n'), rewardexp).
+    ( HP1 =< 0 -> format('~w telah kalah!\n', [Name1]), write('Loading party...\n'), update_party, switch_pokemon_if_possible
+    ; HP2 =< 0 -> 
+		format('~w telah dikalahkan!\n', [Name2]), 
+		write('Kamu menang!\n'), 
+		rewardexp,
+		update_party,
+		will_catch).
 
+% Fungsi untuk ganti pokemon saat kalah
+switch_pokemon_if_possible :-
+    party(PartyList),
+    findall(mypokemon(Idx, Species, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, S1, S2, Lvl, Exp, CustomName, Effects),
+        (member(mypokemon(Idx, Species, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, S1, S2, Lvl, Exp, CustomName, Effects), PartyList),
+         CurHp > 0), AliveList),
+    ( AliveList = [] ->
+        write('Semua Pokemon di party sudah dikalahkan! Game Over.\n')
+    ;
+        (AliveList = [OnlyOne] ->
+            OnlyOne = mypokemon(NewIdx, NewSpecies, NewCurHp, NewMaxHp, NewCurAtk, NewMaxAtk, NewCurDef, NewMaxDef, NewS1, NewS2, NewLvl, NewExp, NewCustomName, NewEffects),
+            retractall(mypokemon(_,_,_,_,_,_,_,_,_,_,_,_,_,_)),
+            asserta(mypokemon(NewIdx, NewSpecies, NewCurHp, NewMaxHp, NewCurAtk, NewMaxAtk, NewCurDef, NewMaxDef, NewS1, NewS2, NewLvl, NewExp, NewCustomName, NewEffects)),
+            write('Pokemon diganti otomatis ke: '), write(NewCustomName), nl,
+            battle_turn(player)
+        ;
+            write('Pilih Pokemon dari party untuk bertarung:\n'),
+            print_party_with_index(AliveList, 0),
+            write('Masukkan nomor pilihan: '), read(Choice),
+            nth0(Choice, AliveList, mypokemon(NewIdx, NewSpecies, NewCurHp, NewMaxHp, NewCurAtk, NewMaxAtk, NewCurDef, NewMaxDef, NewS1, NewS2, NewLvl, NewExp, NewCustomName, NewEffects)),
+            retractall(mypokemon(_,_,_,_,_,_,_,_,_,_,_,_,_,_)),
+            asserta(mypokemon(NewIdx, NewSpecies, NewCurHp, NewMaxHp, NewCurAtk, NewMaxAtk, NewCurDef, NewMaxDef, NewS1, NewS2, NewLvl, NewExp, NewCustomName, NewEffects)),
+            write('Kamu telah mengganti Pokemon ke: '), write(NewCustomName), nl,
+            write('Pokemon diganti! Pertarungan dilanjutkan.\n'),
+            nl,
+            battle_turn(player)
+        )
+    ).
+
+% Fungsi untuk memberikan EXP setelah menang
+% Rumus EXP: 10 untuk common, 20 untuk rare, 30 untuk epic, 50 untuk legendary
 rewardexp :-
-    mypokemon(_, Name, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, Level, Exp, NewName, Effects),
+    mypokemon(Id, Name, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, Level, Exp, NewName, Effects),
     enemypokemon(_, EnemyName, _, _, _, _, _, _, _, _, EnemyLevel, _, _, _),
-    pokemon(EnemyName, Rarity, _, _, _, _, _, _, _, _),  
+    pokemon(EnemyName,Rarity, _, _, _, _, _, _, _, _),  
     (
         Rarity = common -> ExpGain is 10
         ; Rarity = rare -> ExpGain is 20
         ; Rarity = epic -> ExpGain is 30
         ; Rarity = legendary -> ExpGain is 50
     ),
-    FinalGain is ExpGain + EnemyLevel * 2,
+	FinalGain is ExpGain + EnemyLevel * 2,
     NewExp is Exp + FinalGain,
     format('~w mendapatkan ~w EXP!\n', [Name, FinalGain]),
-    retract(mypokemon(_, Name, _, _, _, _, _, _, _, _, Level, Exp, NewName, Effects)),
-    asserta(mypokemon(_, Name, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, Level, NewExp, NewName, Effects)).
-    % Panggil fungsi untuk cek level up di sini 
+    retract(mypokemon(Id, Name, _, _, _, _, _, _, _, _, Level, Exp, NewName, Effects)),
+    asserta(mypokemon(Id, Name, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, Level, NewExp, NewName, Effects)).
+    level_up.
+
+level_up :-
+	mypokemon(Id, Name, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, Level, Exp, NewName, Effects),
+	pokemon(Name, Rarity, _, _, _, _, _, _, EvLvl, EvTo),
+	(
+		Rarity = common -> LevelUpThreshold is Level * 20
+	; Rarity = rare -> LevelUpThreshold is Level * 30
+	; Rarity = epic -> LevelUpThreshold is Level * 40
+	; Rarity = legendary -> LevelUpThreshold is Level * 50
+	),
+	(Exp >= LevelUpThreshold ->
+		NewLevel is Level + 1,
+		NewMaxHP is MaxHP + 2,  
+		NewATK is MaxATK + 1,   
+		NewDEF is MaxDEF + 1,   
+		format('~w naik level menjadi Lv. ~w!\n', [Name, NewLevel]),
+		retractall(mypokemon(Id, Name, _, _, _, _, _, _, _, _, Level, Exp, NewName, Effects)),
+		asserta(mypokemon(Id, Name, HP, NewMaxHP, ATK, NewATK, DEF, NewDEF, S1, S2, NewLevel, Exp - LevelUpThreshold, NewName, Effects)),
+		% Jika Pokemon berevolusi
+		(EvTo \= none, NewLevel = EvLvl ->
+			format('~w berevolusi menjadi ~w!\n', [Name, EvTo]),
+			retract(mypokemon(Id, Name, _, _, _, _, _, _, _, _, NewLevel, Exp, NewName, Effects)),
+			asserta(mypokemon(Id, EvTo, NewMaxHP, NewMaxHP, NewATK, NewATK, NewDEF, NewDEF, S1, S2, EvLvl, Exp - LevelUpThreshold, EvTo, Effects))
+		; true),
+		level_up % Panggil level_up lagi untuk cek apakah masih bisa naik level
+	).
+	
+will_catch :-
+	enemypokemon(_, EnemyName, _, _, _, _, _, _, _, _, _, _, _, _),
+    has_item(pokeball(empty)),
+	write('Anda telah mengalahkan Pokemon: '), write(EnemyName), nl,
+	write('Apakah Anda ingin menangkapnya? (y/n): '), 
+	read(Response),
+	(Response = 'y' -> obtain_pokemon ;
+	Response = 'n' -> write('Anda memilih untuk tidak menangkap Pokemon tersebut.'), nl ).
+obtain_pokemon :-
+    enemypokemon(_, EnemyName, _, _, _, _, _, _, _, _, EnemyLevel, _, _, _),
+    write('Berhasil menangkap Pokemon!'), nl,
+   	inputPokemonNameHelper(CustomName, EnemyName),
+	create_mypokemon(EnemyName, CustomName, EnemyLevel, NewPoke),
+	fill_first_empty_pokeball(NewPoke, _),
+	format('~w telah masuk ke pokeball di tas Anda!~n', [CustomName]),
+	player_pos(X, Y),
+	retract(pokemon_on_tile(EnemyName, _, X, Y, EnemyLevel)),
+	write('Gunakan setParty(PartyIndex, BagIndex) untuk memasukkan ke party.'), nl,
+	end_encounter,
+	showMap.
 
 is_battle_over :-
     mypokemon(_, _, HP1, _, _, _, _, _, _, _, _, _, _, _),
