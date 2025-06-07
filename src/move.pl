@@ -88,7 +88,8 @@ after_move(X, Y) :-
         write('Kamu memasuki semak-semak!'), nl,
         (   pokemon_on_tile(Name, Rarity, X, Y, Level) ->
             format('Kamu menemukan ~w (Lv.~w, Rarity: ~w)!~n', [Name, Level, Rarity]),
-            start_encounter
+            start_encounter,
+            end_encounter
         ;   write('Sepertinya tidak ada tanda-tanda kehidupan disini...'), nl,
             showMap
         )

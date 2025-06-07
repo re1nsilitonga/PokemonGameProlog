@@ -68,6 +68,7 @@ show_command_list :-
 /* Inisialisasi Game */
 startGame :-
     \+ game_started,
+    randomize,
     write('Masukkan nama Anda: '), read(Name),
     write('Selamat datang di Dunia Pokemon, '),
     write(Name),
@@ -77,7 +78,6 @@ startGame :-
     init_bag,
     init_map,
     init_party,
-    randomize,
     give_starter_pokemon.
 
 startGame :-

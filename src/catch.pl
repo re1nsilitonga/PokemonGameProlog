@@ -28,8 +28,6 @@ attemptCatch :-
             end_encounter,
             showMap
         ;   write('Pokemon berhasil kabur dari Pokeball!'), nl,
-            remove_from_bag(pokeball(empty)),
-            write('Kamu kehilangan 1 Pokeball kosong.'), nl,
             flee_encounter
         )
     ;   write('Kamu tidak memiliki Pokeball kosong!'), nl,
