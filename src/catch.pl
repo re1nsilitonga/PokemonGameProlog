@@ -16,7 +16,7 @@ attemptCatch :-
         calculate_catch_rate(Name, CatchRate),
         (   CatchRate > 50 ->
             write('Berhasil menangkap Pokemon!'), nl,
-            input_pokemon_name(Name, CustomName),
+            inputPokemonNameHelper(CustomName, Name),
             create_mypokemon(Name, CustomName, Level, NewPoke),
             fill_first_empty_pokeball(NewPoke, _),
             format('~w telah masuk ke pokeball di tas Anda!~n', [CustomName]),
@@ -31,11 +31,6 @@ attemptCatch :-
         write('Kembali ke pilihan...'), nl,
         start_encounter
     ).
-
-/* Minta nama dari pemain */
-input_pokemon_name(Species, CustomName) :-
-    format('Beri nama untuk ~w: ', [Species]),
-    read(CustomName).
 
 /* Buat struktur mypokemon */
 create_mypokemon(Species, CustomName, Level, M) :-
