@@ -13,7 +13,6 @@ total_legendary(1).
 
 % --- Inisialisasi Map dan Komponen ---
 init_map :-
-    randomize,
     retractall(tile(_,_,_)),
     retractall(player_pos(_,_)),
     retractall(moves_left(_)),
@@ -82,6 +81,7 @@ random_member(X, List) :-
 % --- Print Map ---
 % --- Print Map dengan Sel Besar ---
 showMap :-
+    game_started,
     print_header_kolom,
     map_size(W, H),
     H1 is H - 1,
@@ -104,7 +104,12 @@ showMap :-
     (pokemon_on_tile(Name, Rarity, A, B, Level) ->
         start_encounter,
         end_encounter;  
-        write('Sepertinya tidak ada tanda-tanda kehidupan disini...'), nl).
+        write('Sepertinya tidak ada tanda-tanda kehidupan disini...'), nl),
+    !.
+
+showMap :-
+    \+ game_started,
+    write('Game belum dimulai!'), nl.
 
 print_header_kolom :-
     write('    '),

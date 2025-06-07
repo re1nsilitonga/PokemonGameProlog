@@ -1,5 +1,6 @@
 % --- MOVE ---
 moveUp :-
+    game_started,
     player_pos(X, Y),
     Y1 is Y - 1,
     (Y1 < 0 ->
@@ -14,7 +15,12 @@ moveUp :-
         showMap
     ).
 
+moveUp :-
+    \+ game_started,
+    write('Game belum dimulai!'), nl.
+
 moveDown :-
+    game_started,
     player_pos(X, Y),
     map_size(_, H),
     Y1 is Y + 1,
@@ -30,7 +36,12 @@ moveDown :-
         showMap
     ).
 
+moveDown :-
+    \+ game_started,
+    write('Game belum dimulai!'), nl.
+
 moveLeft :-
+    game_started,
     player_pos(X, Y),
     X1 is X - 1,
     (X1 < 0 ->
@@ -45,7 +56,12 @@ moveLeft :-
         showMap   
     ).
 
+moveLeft :-
+    \+ game_started,
+    write('Game belum dimulai!'), nl.
+
 moveRight :-
+    game_started,
     player_pos(X, Y),
     map_size(W, _),
     X1 is X + 1,
@@ -60,6 +76,10 @@ moveRight :-
         heal_pokemon,
         showMap    
     ).
+
+moveRight :-
+    \+ game_started,
+    write('Game belum dimulai!'), nl.
 
 dec_moves :-
     moves_left(M),

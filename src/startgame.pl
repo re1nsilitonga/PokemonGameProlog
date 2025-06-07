@@ -53,16 +53,20 @@ show_game_info :-
     nl.
 
 show_command_list :-
+    write('PERHATIKAN: SEMUA INPUT YANG BERUPA STRING HARUS DIAWALI HURUF KECIL, DAN DIAKHIRI DENGAN TANDA TITIK'), nl,
+    write('Contoh input yang benar: "halo.", "hAlo.", "h4L0." '), nl,
+    nl,
     write('Daftar perintah:'), nl,
-    write('1. startGame.           : Memulai permainan'), nl,
-    write('2. help.                 : Menampilkan bantuan'), nl,
-    write('3. showBag.             : Menampilkan isi tas'), nl,
-    write('4. showParty.           : Menampilkan party aktif'), nl,
-    write('5. add_to_bag(Item).     : Menambahkan item ke tas'), nl,
-    write('6. remove_from_bag(Item).: Menghapus item dari tas'), nl,
-    write('7. attemptCatch(Name).  : Mencoba menangkap Pokemon (dengan pokeball)'), nl,
-    write('8. use_potion(Name, Type). : Menggunakan potion pada Pokemon'), nl,
-    write('9. setParty(PartyIdx, BagIdx). : Mengatur Pokemon di party (0-indexed)'), nl,
+    write('1. startGame.                        : Memulai permainan'), nl,
+    write('2. help.                             : Menampilkan bantuan'), nl,
+    write('3. showBag.                          : Menampilkan isi tas'), nl,
+    write('4. showParty.                        : Menampilkan party aktif'), nl,
+    write('5. showMap.                          : Menampilkan posisi pemain di map'), nl,
+    write('6. moveUp.                           : Bergerak ke atas 1 langkah'), nl,
+    write('7. moveDown.                         : Bergerak ke bawah 1 langkah'), nl,
+    write('8. moveLeft.                         : Bergerak ke kiri 1 langkah'), nl,
+    write('8. moveRight.                        : Bergerak ke kanan 1 langkah'), nl,
+    write('9. setParty(PartyIdx, BagIdx).       : Mengatur Pokemon di party (posisi index dimulai dari 0)'), nl,
     nl.
 
 /* Inisialisasi Game */
@@ -143,15 +147,16 @@ input_unique_name(Species, Name, ExistingNames) :-
 help :-
     nl,
     write('Daftar perintah:'), nl,
-    write('1. startGame.           : Memulai permainan'), nl,
-    write('2. help.                 : Menampilkan bantuan'), nl,
-    write('3. showBag.             : Menampilkan isi tas'), nl,
-    write('4. showParty.           : Menampilkan party aktif'), nl,
-    write('5. add_to_bag(Item).     : Menambahkan item ke tas'), nl,
-    write('6. remove_from_bag(Item).: Menghapus item dari tas'), nl,
-    write('7. attemptCatch(Name).  : Mencoba menangkap Pokemon (dengan pokeball)'), nl,
-    write('8. use_potion(Name, Type). : Menggunakan potion pada Pokemon'), nl,
-    write('9. setParty(PartyIdx, BagIdx). : Mengatur Pokemon di party (0-indexed)'), nl,
+    write('1. startGame.                        : Memulai permainan'), nl,
+    write('2. help.                             : Menampilkan bantuan'), nl,
+    write('3. showBag.                          : Menampilkan isi tas'), nl,
+    write('4. showParty.                        : Menampilkan party aktif'), nl,
+    write('5. showMap.                          : Menampilkan posisi pemain di map'), nl,
+    write('6. moveUp.                           : Bergerak ke atas 1 langkah'), nl,
+    write('7. moveDown.                         : Bergerak ke bawah 1 langkah'), nl,
+    write('8. moveLeft.                         : Bergerak ke kiri 1 langkah'), nl,
+    write('8. moveRight.                        : Bergerak ke kanan 1 langkah'), nl,
+    write('9. setParty(PartyIdx, BagIdx).       : Mengatur Pokemon di party (posisi index dimulai dari 0)'), nl,
     nl.
 
 /* Entry Point Default */

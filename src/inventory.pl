@@ -44,10 +44,14 @@ showBag :-
     ( FilledCount > 0 ->
         write('• Pokéball Terisi: '), write(FilledCount), nl,
         write('=== ISI POKEBALL ==='), nl,
-        print_filled_pokeballs_numbered(FilledList, 1)
+        print_filled_pokeballs_numbered_with_real_index(Bag)
     ; write('• Pokéball Terisi: 0'), nl ),
     write('════════════════════════════════════════════════'), nl,
     !.
+
+showBag :-
+    \+ game_started,
+    write('Game belum dimulai!'), nl.
 
 count_pokeballs([], 0, []).
 count_pokeballs([pokeball(empty)|T], N, F) :-
@@ -58,11 +62,21 @@ count_pokeballs([pokeball(Mypoke)|T], N, [Mypoke|F]) :-
 count_pokeballs([_|T], N, F) :-
     count_pokeballs(T, N, F).
 
-print_filled_pokeballs_numbered([], _).
-print_filled_pokeballs_numbered([mypokemon(_, Species, _, _, _, _, _, _, _, _, Level, Exp, CustomName, _)|T], Number) :-
-    write(Number), write('. '), write(CustomName), write(' ('), write(Species), write(') lv'), write(Level), write(' exp'), write(Exp), nl,
-    NextNumber is Number + 1,
-    print_filled_pokeballs_numbered(T, NextNumber).
+print_filled_pokeballs_numbered_with_real_index(Bag) :-
+    print_filled_pokeballs_with_real_index(Bag, 0).
+
+print_filled_pokeballs_with_real_index([], _).
+print_filled_pokeballs_with_real_index([pokeball(empty)|T], Index) :-
+    NextIndex is Index + 1,
+    print_filled_pokeballs_with_real_index(T, NextIndex).
+print_filled_pokeballs_with_real_index([pokeball(mypokemon(_, Species, CurHp, MaxHp, _, _, _, _, _, _, Level, Exp, CustomName, _))|T], Index) :-
+    write('['), write(Index), write('] '), write(CustomName), write(' ('), write(Species), write(') - HP: '), 
+    write(CurHp), write('/'), write(MaxHp), write(', Lv: '), write(Level), write(', Exp: '), write(Exp), nl,
+    NextIndex is Index + 1,
+    print_filled_pokeballs_with_real_index(T, NextIndex).
+print_filled_pokeballs_with_real_index([_|T], Index) :-  % Untuk selain pokeball
+    NextIndex is Index + 1,
+    print_filled_pokeballs_with_real_index(T, NextIndex).
 
 /* Get Pokemon from bag by index */
 get_pokemon_from_bag(Index, Pokemon) :-

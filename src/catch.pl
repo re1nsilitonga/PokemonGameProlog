@@ -1,6 +1,5 @@
 /* Rumus Catch Rate */
 calculate_catch_rate(Name, CatchRate) :-
-    randomize,
     pokemon(Name, Rarity, _, _, _, _, _, _, _, _),
     ( Rarity = legendary -> RarityValue = 280
     ; Rarity = epic      -> RarityValue = 25
@@ -15,9 +14,7 @@ attemptCatch :-
     player_pos(X, Y),
     (   has_item(pokeball(empty)) ->
         calculate_catch_rate(Name, CatchRate),
-        random(0, 101, Roll),
-        format('Melempar Pokeball... (Need: ~w, Roll: ~w)~n', [CatchRate, Roll]),
-        (   Roll =< CatchRate ->
+        (   CatchRate > 50 ->
             write('Berhasil menangkap Pokemon!'), nl,
             input_pokemon_name(Name, CustomName),
             create_mypokemon(Name, CustomName, Level, NewPoke),
