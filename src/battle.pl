@@ -1,4 +1,4 @@
-%TYPING AND MOVESETS (Along with effects)
+% TYPING AND MOVESETS (Along with effects)
 % -- Battle Engine Pokemon Prolog --
 % mypokemon(Idx, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level, Exp, NewName, CurEffects).
 % enemypokemon(Id, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level, _, _, CurEffects).
@@ -25,6 +25,8 @@
 	skill(rock_throw, rock, 50, none).
 	skill(rest, normal, 0, heal_40_sleep).
 	skill(ice_shard, ice, 40, none).
+	skill(psychic_blast, psychic, 25, paralyze).
+	skill(mind_shock, psychcic, 20, aoe).
 
 % TYPING
 	super_effective(fire, ice).
@@ -139,6 +141,11 @@ process_dot_effects([E|Rest], CurHP, FinalHP, [E|RestEff]) :-
     E \= dot(_, _),
     process_dot_effects(Rest, CurHP, FinalHP, RestEff).
 
+% --- Paralyze Effect Analysis ---
+% is_paralyzed(BattlePokemon)
+is_paralyzed(battlepokemon(_, _, _, _, _, _, _, _, _, _, _, _, _, Effects)) :-
+	member(paralyze, Effects).
+
 
 % --- Skill Use ---
 use_skill_to_enemy(Skill) :-
@@ -174,6 +181,31 @@ enemy_use_skill(Skill) :-
 		NewHP is min(MaxHP, HP + Heal),
 		retract(enemypokemon(I, Name, _, _, _, _, _, _, _, _, _, _, _, _)),
 		asserta(enemypokemon(I, Name, NewHP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects))
+	;Skill = mind_shock ->
+		write('MEWTWO menggunakan skill AoE: Mind Shock!'), nl,
+		party(PartyList),
+		enemypokemon(_, AttackerName, _, _, IncomingATK, _, _, _, _, _, _, _, _, _),
+		skill(mind_shock, TypeSerangan, Power, _),
+		mypokemon(_, Name, _, _, _, _, _, _, S1, S2, L, E, Active, Effects),
+		% For each pokemon in party, apply damage and effect
+		forall(
+			member(mypokemon(Idx, Name, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects), PartyList),
+			(
+				pokemon(Name, _, TypeBertahan, _, _, _, _, _, _, _),
+				damage(Power, IncomingATK, DEF, TypeSerangan, TypeBertahan, FinalDamage),
+				format('~w menerima ~w damage dari Mind Shock!\n', [NN, FinalDamage]),
+				NewHP is max(0, HP - FinalDamage),
+				replace_party_by_customname(PartyList, NN,
+					mypokemon(Idx, Name, NewHP, MaxHP, NewATK, MaxATK, NewDEF, MaxDEF, S1, S2, L, E, NN, NewEffects),
+					TempParty),
+				retract(party(PartyList)),
+				asserta(party(TempParty))
+			)
+		),
+		party(NewPartyList),
+		member(mypokemon(Idx2, ActiveName, HP2, MaxHP2, ATK2, MaxATK2, DEF2, MaxDEF2, S12, S22, L2, E2, Active, Effects2), NewPartyList),
+		retractall(mypokemon(Idx2, ActiveName,_,_,_,_,_,_,_,_,_,_,_,_)),
+		asserta(mypokemon(_,name, HP2, MaxHP2, ATK2, MaxATK2, DEF2, MaxDEF2, S12, S22, L2, E2, Active, Effects2))
 	;
 		mypokemon(_, Name, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, L, E, NN, Effects),
 		enemypokemon(_, AttackerName, _, _, IncomingATK, _, _, _, _, _, _, _, _, _),
@@ -237,12 +269,17 @@ start_battle :-
     ),
     player_pos(X,Y),
     pokemon_on_tile(Name, _, X, Y, Level),
-	pokemon(Name, _, _, BaseHP, BaseATK, BaseDEF, Skill1, Skill2, _, _),
-	MaxHP is BaseHP + Level * 2, MaxATK is BaseATK + Level * 1, MaxDEF is BaseDEF + Level * 1,
-	Effects = [],
+	% if pokemon is Mewtwo, set stats to (HP/ATK/DEF): 250 / 300 / 250, otherwise do the same as below
+	(Name = mewtwo ->
+		MaxHP is 250, MaxATK is 300, MaxDEF is 250, Skill1 = psychic_blast, Skill2 = mind_shock
+	;
+		pokemon(Name, _, _, BaseHP, BaseATK, BaseDEF, Skill1, Skill2, _, _),
+		MaxHP is BaseHP + Level * 2, MaxATK is BaseATK + Level * 1, MaxDEF is BaseDEF + Level * 1,
+		Effects = []),
 	asserta(enemypokemon(0, Name, MaxHP, MaxHP, MaxATK, MaxATK, MaxDEF, MaxDEF, Skill1, Skill2, Level, 0, none, Effects)),
     battle_turn(player),
 	!.
+
 
 % --- Turn Handling ---
 battle_turn(player) :-
@@ -280,10 +317,10 @@ battle_turn(player) :-
 			use_skill_to_enemy(ChosenSkill)
 		)
     ;
-        write('PARALYZED! Pokemonmu tidak bisa bergerak!\n')
+        write('Pokemonmu tidak bisa bergerak!\n')
     ),
     process_my_effects,
-    process_enemy_effects,
+	(Name = mewtwo -> true ; process_enemy_effects),
     battle_turn(enemy).
 
 battle_turn(enemy) :-
@@ -305,7 +342,7 @@ battle_turn(enemy) :-
 	 asserta(enemypokemon(_, Name, HP, MaxHP, ATK, MaxATK, NewDEF, MaxDEF, S1, S2, L, E, NN, Effects))
 	),
     process_my_effects,
-    process_enemy_effects,
+	(Name = mewtwo -> true ; process_enemy_effects),
 	write('Tekan Enter untuk melanjutkan... (Jika di GNU, pastikan ada sesuatu sebelum  E.G. a.)'), nl,
     read(_),
     battle_turn(player).
@@ -448,4 +485,4 @@ obtain_pokemon :-
 is_battle_over :-
     mypokemon(_, _, HP1, _, _, _, _, _, _, _, _, _, _, _),
     enemypokemon(_, _, HP2, _, _, _, _, _, _, _, _, _, _, _),
-    (HP1 =< 0 ; HP2 =< 0).
+    (HP1 =<0;HP2=<0).
