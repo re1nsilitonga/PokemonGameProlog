@@ -12,7 +12,7 @@ check_endgame :-
 trigger_final_boss_battle :-
     nl,
     write('======================================='), nl,
-    write('        FINAL TRIAL: MEWTWO’S WRATH    '), nl,
+    write('      FINAL TRIAL: MEWTWO’S WRATH      '), nl,
     write('======================================='), nl,
     sleep(1),
     write('Dimensi bergetar, Dunia berguncang... Mewtwo muncul!'), nl,
