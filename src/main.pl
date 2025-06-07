@@ -9,6 +9,7 @@
 :- include('encounter.pl').
 :- include('move.pl').
 :- include('battle.pl').
+:- include('endgame.pl').
 
 /* fakta dinamis */
 :- dynamic(game_started/0).
