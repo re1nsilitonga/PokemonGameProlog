@@ -7,6 +7,7 @@
 :- include('print.pl').
 :- include('map.pl').
 :- include('encounter.pl').
+:- include('move.pl').
 
 /* fakta dinamis */
 :- dynamic(game_started/0).

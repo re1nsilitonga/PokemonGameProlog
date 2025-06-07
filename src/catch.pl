@@ -10,25 +10,31 @@ calculate_catch_rate(Name, CatchRate) :-
     CatchRate is RarityValue + RandomValue.
 
 /* Fungsi utama tangkap pokemon */
-attempt_catch(Name) :-
-    has_item(pokeball(empty)),
+attempt_catch :-
+    encounter_active(Name, Level),
     player_pos(X, Y),
-    pokemon_on_tile(Name, _, X, Y, Level),
-    calculate_catch_rate(Name, CatchRate),
-    random(0, 101, Roll),  % menghasilkan angka 0-100
-    ( Roll =< CatchRate ->  % jika Roll <= CatchRate maka berhasil
-        write('Berhasil menangkap Pokemon!'), nl,
-        remove_from_bag(pokeball(empty)),
-        input_pokemon_name(Name, CustomName),
-        create_mypokemon(Name, CustomName, Level, NewPoke),
-        fill_first_empty_pokeball(NewPoke, _),
-        format('~w telah masuk ke pokeball di tas Anda!~n', [CustomName]),
-        retract(pokemon_on_tile(Name, _, X, Y, Level)),
-        write('Gunakan setParty(PartyIndex, BagIndex) untuk memasukkan ke party.'), nl
-    ;
-        write('Gagal menangkap Pokemon.'), nl,
-        remove_from_bag(pokeball(empty)),
-        fail
+    (   has_item(pokeball(empty)) ->
+        calculate_catch_rate(Name, CatchRate),
+        random(0, 101, Roll),
+        format('Melempar Pokeball... (Need: ~w, Roll: ~w)~n', [CatchRate, Roll]),
+        (   Roll =< CatchRate ->
+            write('Berhasil menangkap Pokemon!'), nl,
+            input_pokemon_name(Name, CustomName),
+            create_mypokemon(Name, CustomName, Level, NewPoke),
+            fill_first_empty_pokeball(NewPoke, _),
+            format('~w telah masuk ke pokeball di tas Anda!~n', [CustomName]),
+            retract(pokemon_on_tile(Name, _, X, Y, Level)),
+            write('Gunakan setParty(PartyIndex, BagIndex) untuk memasukkan ke party.'), nl,
+            end_encounter,
+            showMap
+        ;   write('Pokemon berhasil kabur dari Pokeball!'), nl,
+            remove_from_bag(pokeball(empty)),
+            write('Kamu kehilangan 1 Pokeball kosong.'), nl,
+            flee_encounter
+        )
+    ;   write('Kamu tidak memiliki Pokeball kosong!'), nl,
+        write('Kembali ke pilihan...'), nl,
+        start_encounter
     ).
 
 /* Minta nama dari pemain */
