@@ -12,6 +12,10 @@ showParty :-
     print_party_with_index(PartyList, 0),
     write('════════════════════════════════════════════════'), nl, !.
 
+showParty :-
+    \+ game_started,
+    write('Game belum dimulai!'), nl.
+
 print_party_with_index([], _).
 print_party_with_index([none|T], Index) :-
     write('['), write(Index), write('] (kosong)'), nl,
@@ -64,6 +68,19 @@ setParty(PartyIndex, BagIndex) :-
     write('Pokemon yang ada di party saat ini:'), nl,
     show_current_party_members(NewParty, 0),
     !.
+
+setParty(PartyIndex, BagIndex) :-
+    \+ game_started,
+    % Validasi input
+    ( (PartyIndex < 0 ; PartyIndex > 3) ->
+        write('Party index harus 0-3!'), nl, fail
+    ; true ),
+
+    ( (BagIndex < 0 ; BagIndex > 39) ->
+        write('Party index harus 0-39!'), nl, fail
+    ; true ),
+
+    write('Game belum dimulai!'), nl.
 
 /* Helper untuk mengembalikan Pokemon ke tas */
 return_pokemon_to_bag(Pokemon) :-
