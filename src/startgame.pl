@@ -76,7 +76,8 @@ start_game :-
     assertz(game_started),
     init_bag,
     init_map,
-    init_party,  % Party dimulai kosong
+    init_party,
+    randomize,
     give_starter_pokemon.
 
 start_game :-
@@ -98,8 +99,8 @@ give_starter_pokemon :-
         nth1(I2, Choices, Poke2) ->
         input_unique_name(Poke1, Name1, []),
         input_unique_name(Poke2, Name2, [Name1]),
-        create_mypokemon(Poke1, Name1, M1),
-        create_mypokemon(Poke2, Name2, M2),
+        create_mypokemon(Poke1, Name1, 1, M1),
+        create_mypokemon(Poke2, Name2, 1, M2),
         fill_first_empty_pokeball(M1, _),
         fill_first_empty_pokeball(M2, _),
         write(Name1), write(' ('), write(Poke1), write(') dan '),

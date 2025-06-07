@@ -16,7 +16,7 @@ print_party_with_index([none|T], Index) :-
     write('['), write(Index), write('] (kosong)'), nl,
     NextIndex is Index + 1,
     print_party_with_index(T, NextIndex).
-print_party_with_index([mypokemon(_, Species, CurHp, MaxHp, _, _, _, _, _, _, Lvl, Exp, CustomName)|T], Index) :-
+print_party_with_index([mypokemon(_, Species, CurHp, MaxHp, _, _, _, _, _, _, Lvl, Exp, CustomName, _)|T], Index) :-
     write('['), write(Index), write('] '), write(CustomName), write(' ('), write(Species), write(') - HP: '), 
     write(CurHp), write('/'), write(MaxHp), write(', Lv: '), write(Lvl), write(', Exp: '), write(Exp), nl,
     NextIndex is Index + 1,
@@ -42,7 +42,7 @@ setParty(PartyIndex, BagIndex) :-
     ( CurrentSlot \= none ->
         % Kembalikan Pokemon lama ke pokeball kosong di tas
         return_pokemon_to_bag(CurrentSlot),
-        CurrentSlot = mypokemon(_, OldSpecies, _, _, _, _, _, _, _, _, _, _, OldName),
+        CurrentSlot = mypokemon(_, OldSpecies, _, _, _, _, _, _, _, _, _, _, OldName, _),
         write('Pokemon lama '), write(OldName), write(' ('), write(OldSpecies), write(') dikembalikan ke tas.'), nl
     ; true ),
     
@@ -55,7 +55,7 @@ setParty(PartyIndex, BagIndex) :-
     remove_pokemon_from_bag(BagIndex, _),
     
     % Tampilkan hasil
-    Pokemon = mypokemon(_, Species, _, _, _, _, _, _, _, _, _, _, CustomName),
+    Pokemon = mypokemon(_, Species, _, _, _, _, _, _, _, _, _, _, CustomName, _),
     write(CustomName), write(' ('), write(Species), write(') telah dimasukkan ke party slot '), write(PartyIndex), write('!'), nl,
     
     % Tampilkan party saat ini
@@ -79,7 +79,7 @@ show_current_party_members([], _).
 show_current_party_members([none|T], Index) :-
     NextIndex is Index + 1,
     show_current_party_members(T, NextIndex).
-show_current_party_members([mypokemon(_, Species, _, _, _, _, _, _, _, _, _, _, CustomName)|T], Index) :-
+show_current_party_members([mypokemon(_, Species, _, _, _, _, _, _, _, _, _, _, CustomName, _)|T], Index) :-
     write('  '), write(Index), write('. '), write(CustomName), write(' ('), write(Species), write(')'), nl,
     NextIndex is Index + 1,
     show_current_party_members(T, NextIndex).
