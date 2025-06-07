@@ -140,5 +140,7 @@ print_line_simbol(Y, W) :-
 
 print_cell_content(X,Y,'P') :- player_pos(X,Y), !.
 print_cell_content(X,Y,'#') :- tile(X,Y,grass), !.
-print_cell_content(X,Y,'C') :- tile(X,Y,common), !.
+print_cell_content(X,Y,'C') :-
+    tile(X,Y,common),
+    pokemon_on_tile(_, common, X, Y, _), !.
 print_cell_content(_,_,' ').
