@@ -27,7 +27,7 @@ print_party_with_index([mypokemon(_, Species, CurHp, MaxHp, _, _, _, _, _, _, Lv
     NextIndex is Index + 1,
     print_party_with_index(T, NextIndex).
 
-/* SetParty function - 0-indexed dengan penanganan slot yang sudah terisi */
+/* SetParty */
 setParty(PartyIndex, BagIndex) :-
     game_started,
     % Validasi input

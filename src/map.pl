@@ -13,7 +13,6 @@ total_legendary(1).
 
 % --- Inisialisasi Map dan Komponen ---
 init_map :-
-    randomize,
     retractall(tile(_,_,_)),
     retractall(player_pos(_,_)),
     retractall(moves_left(_)),
@@ -98,7 +97,8 @@ showMap :-
     ),
     print_border_horizontal(W),
     nl,
-    write('Legenda: #=Rumput, P=Player, C=Common di luar rumput'), nl.
+    write('Legenda: #=Rumput, P=Player, C=Common di luar rumput'), nl,
+    !.
 
 showMap :-
     \+ game_started,
