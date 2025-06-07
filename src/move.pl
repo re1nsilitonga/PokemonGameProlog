@@ -84,18 +84,13 @@ heal_bag :-
     true.
 
 after_move(X, Y) :-
-    (tile(X, Y, grass) ->
+    (   tile(X, Y, grass) ->
         write('Kamu memasuki semak-semak!'), nl,
-        (pokemon_on_tile(Name, Rarity, X, Y, _) ->
-            write('Kamu menemukan pokemon dengan rarity '), write(Rarity), write('! Pilih opsi:'), nl,
-            write('1. Bertarung'), nl,
-            write('2. Tangkap'), nl,
-            write('3. Kabur (noob)'), nl
-            % panggil encounter
-        ;
-            write('Sepertinya tidak ada tanda-tanda kehidupan disini...'), nl,
+        (   pokemon_on_tile(Name, Rarity, X, Y, Level) ->
+            format('Kamu menemukan ~w (Lv.~w, Rarity: ~w)!~n', [Name, Level, Rarity]),
+            start_encounter
+        ;   write('Sepertinya tidak ada tanda-tanda kehidupan disini...'), nl,
             showMap
         )
-    ;
-        showMap
+    ;   showMap
     ).

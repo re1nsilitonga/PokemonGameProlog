@@ -1,31 +1,35 @@
-:- dynamic(encounter_active/2).
-
-% Memicu encounter jika berada di tile tertentu
-trigger_encounter :-
-    player_position(X, Y),
-    is_grass_tile(X, Y),
+/* Memulai encounter jika ada Pokemon di lokasi pemain */
+start_encounter :-
+    game_started,
+    player_pos(X, Y),
+    pokemon_on_tile(Name, Rarity, X, Y, Level),
     \+ encounter_active(_, _),
-    random_encounter_pokemon(PokeName, Level),
-    assertz(encounter_active(PokeName, Level)),
-    write('Pokemon liar muncul: '), write(PokeName), write(' (Lv '), write(Level), write(')!'), nl.
+    assertz(encounter_active(Name, Level)),
+    format('Kamu bertemu dengan Pokemon liar: ~w (Lv.~w, Rarity: ~w)!~n', [Name, Level, Rarity]),
+    write('Pilih aksi:'), nl,
+    write('1. Bertarung'), nl,
+    write('2. Tangkap'), nl,
+    write('3. Kabur'), nl,
+    write('Masukkan pilihan (1/2/3): '),
+    read_encounter_choice.
 
-% Rule untuk menentukan tile rumput (hanya untuk percobaan lokal) 
-is_grass_tile(X, Y) :-
-    X >= 2, X =< 5,
-    Y >= 2, Y =< 5.
+/* Membaca pilihan pemain dalam encounter */
+read_encounter_choice :-
+    read(Choice),
+    (   Choice = 1 -> start_battle
+    ;   Choice = 2 -> attempt_catch 
+    ;   Choice = 3 -> flee_encounter
+    ;   write('Pilihan tidak valid! Masukkan 1, 2, atau 3: '), nl,
+        read_encounter_choice
+    ).
 
-% Memilih pokemon liar secara acak dari daftar pokemon
-random_encounter_pokemon(PokeName, Level) :-
-    findall(Name, pokemon(Name, _, _, _, _, _, _, _, _, _), List),
-    random_member(PokeName, List),
-    random(1, 6, Level). % Level 1-5
+/* Kabur dari encounter */
+flee_encounter :-
+    write('Kamu kabur dari Pokemon liar!'), nl,
+    end_encounter,
+    showMap.
 
-% Mengakhiri encounter (misal setelah battle atau lari)
+/* Mengakhiri encounter */
 end_encounter :-
     retractall(encounter_active(_, _)),
-    write('Encounter selesai.'), nl.
-
-% Cek apakah sedang encounter
-is_in_encounter :-
-    encounter_active(PokeName, Level),
-    write('Sedang encounter dengan '), write(PokeName), write(' (Lv '), write(Level), write(').'), nl.
+    retractall(enemypokemon(_, _, _, _, _, _, _, _, _, _, _, _, _, _)).

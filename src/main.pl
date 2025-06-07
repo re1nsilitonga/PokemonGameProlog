@@ -6,6 +6,7 @@
 :- include('startgame.pl').
 :- include('print.pl').
 :- include('map.pl').
+:- include('encounter.pl').
 :- include('move.pl').
 
 /* fakta dinamis */

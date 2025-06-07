@@ -1,4 +1,4 @@
-%TYPING AND MOVESETS (Along with effects)
+% TYPING AND MOVESETS (Along with effects)
 :- include('pokemon.pl').
 % mypokemon(Idx, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level, Exp, NewName, CurEffects).
 % :- dynamic(mypokemon/14).

@@ -58,7 +58,7 @@ count_pokeballs([_|T], N, F) :-
     count_pokeballs(T, N, F).
 
 print_filled_pokeballs_numbered([], _).
-print_filled_pokeballs_numbered([mypokemon(_, Species, _, _, _, _, _, _, _, _, Level, Exp, CustomName)|T], Number) :-
+print_filled_pokeballs_numbered([mypokemon(_, Species, _, _, _, _, _, _, _, _, Level, Exp, CustomName, _)|T], Number) :-
     write(Number), write('. '), write(CustomName), write(' ('), write(Species), write(') lv'), write(Level), write(' exp'), write(Exp), nl,
     NextNumber is Number + 1,
     print_filled_pokeballs_numbered(T, NextNumber).
