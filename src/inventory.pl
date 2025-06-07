@@ -79,6 +79,11 @@ print_filled_pokeballs_with_real_index([_|T], Index) :-  % Untuk selain pokeball
     print_filled_pokeballs_with_real_index(T, NextIndex).
 
 /* Get Pokemon from bag by index */
+get_pokemon_from_bag_real(Index, Mypoke) :-
+    bag(Bag),
+    nth0(Index, Bag, pokeball(Mypoke)),
+    Mypoke \= empty.  % Pastikan bukan pokeball kosong
+
 get_pokemon_from_bag(Index, Pokemon) :-
     bag(Bag),
     get_filled_pokeballs(Bag, FilledList),

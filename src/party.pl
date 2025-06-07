@@ -30,44 +30,34 @@ print_party_with_index([mypokemon(_, Species, CurHp, MaxHp, _, _, _, _, _, _, Lv
 /* SetParty */
 setParty(PartyIndex, BagIndex) :-
     game_started,
-    % Validasi input
     ( (PartyIndex < 0 ; PartyIndex > 3) ->
         write('Party index harus 0-3!'), nl, fail
     ; true ),
     
-    % Ambil Pokemon dari bag
-    ( get_pokemon_from_bag(BagIndex, Pokemon) ->
+    ( get_pokemon_from_bag_real(BagIndex, Pokemon) ->
         true
-    ; write('Pokemon tidak ditemukan di bag index '), write(BagIndex), write('!'), nl, fail ),
-    
-    % Cek apakah slot party sudah terisi
+    ; write('Tidak ada Pokémon pada index tersebut!'), nl, fail ),
+
     party(CurrentParty),
     nth0(PartyIndex, CurrentParty, CurrentSlot),
-    
-    % Jika slot sudah terisi, kembalikan Pokemon lama ke tas
+
     ( CurrentSlot \= none ->
-        % Kembalikan Pokemon lama ke pokeball kosong di tas
         return_pokemon_to_bag(CurrentSlot),
         CurrentSlot = mypokemon(_, OldSpecies, _, _, _, _, _, _, _, _, _, _, OldName, _),
         write('Pokemon lama '), write(OldName), write(' ('), write(OldSpecies), write(') dikembalikan ke tas.'), nl
     ; true ),
-    
-    % Update party dengan Pokemon baru
+
     replace_at_index(CurrentParty, PartyIndex, Pokemon, NewParty),
     retract(party(CurrentParty)),
     assertz(party(NewParty)),
-    
-    % Hapus Pokemon dari bag
+
     remove_pokemon_from_bag(BagIndex, _),
-    
-    % Tampilkan hasil
+
     Pokemon = mypokemon(_, Species, _, _, _, _, _, _, _, _, _, _, CustomName, _),
     write(CustomName), write(' ('), write(Species), write(') telah dimasukkan ke party slot '), write(PartyIndex), write('!'), nl,
-    
-    % Tampilkan party saat ini
     write('Pokemon yang ada di party saat ini:'), nl,
-    show_current_party_members(NewParty, 0),
-    !.
+    show_current_party_members(NewParty, 0), !.
+
 
 setParty(PartyIndex, BagIndex) :-
     \+ game_started,
