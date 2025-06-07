@@ -9,13 +9,14 @@
 :- include('encounter.pl').
 :- include('move.pl').
 :- include('battle.pl').
+:- include('endgame.pl').
 
 /* fakta dinamis */
 :- dynamic(game_started/0).
 % mypokemon(Idx, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level, Exp, NewName, CurEffects).
 :- dynamic(mypokemon/14).
 % enemypokemon(Id, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level, CurEffects).
-:- dynamic(enemypokemon/12).
+:- dynamic(enemypokemon/14).
 % party([]). (array yang berisi mypokemon di party)
 :- dynamic(party/1).
 % remaining_moves(N) jumlah sisa langkah yang bisa digunakan
