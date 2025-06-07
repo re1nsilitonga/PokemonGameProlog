@@ -82,8 +82,6 @@ random_member(X, List) :-
 % --- Print Map ---
 % --- Print Map dengan Sel Besar ---
 showMap :-
-    moves_left(M),
-    write('Langkah tersisa: '), write(M), nl, nl,
     print_header_kolom,
     map_size(W, H),
     H1 is H - 1,
@@ -95,9 +93,18 @@ showMap :-
             print_line_kosong(W)
         )
     ),
-    print_border_horizontal(W),
-    nl,
-    write('Legenda: #=Rumput, P=Player, C=Common di luar rumput'), nl.
+    print_border_horizontal(W), nl,
+    moves_left(M),
+    player_pos(A, B),
+    A1 is A + 1,
+    B1 is B + 1,
+    format('Posisi player: (~w,~w)~n', [A1,B1]),
+    write('Langkah tersisa: '), write(M), nl, nl,
+    (tile(A, B, grass) -> write('Kamu memasuki semak-semak!'), nl; true),
+    (pokemon_on_tile(Name, Rarity, A, B, Level) ->
+        start_encounter,
+        end_encounter;  
+        write('Sepertinya tidak ada tanda-tanda kehidupan disini...'), nl).
 
 print_header_kolom :-
     write('    '),
