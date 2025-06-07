@@ -66,7 +66,7 @@ show_command_list :-
     write('7. moveDown.                         : Bergerak ke bawah 1 langkah'), nl,
     write('8. moveLeft.                         : Bergerak ke kiri 1 langkah'), nl,
     write('9. moveRight.                        : Bergerak ke kanan 1 langkah'), nl,
-    write('10. setParty(PartyIdx, BagIdx).       : Mengatur Pokemon di party (posisi index dimulai dari 0)'), nl,
+    write('10. setParty(PartyIdx, BagIdx).      : Mengatur Pokemon di party (posisi index dimulai dari 0)'), nl,
     nl.
 
 /* Inisialisasi Game */
@@ -183,7 +183,7 @@ help :-
     write('7. moveDown.                         : Bergerak ke bawah 1 langkah'), nl,
     write('8. moveLeft.                         : Bergerak ke kiri 1 langkah'), nl,
     write('9. moveRight.                        : Bergerak ke kanan 1 langkah'), nl,
-    write('10. setParty(PartyIdx, BagIdx).       : Mengatur Pokemon di party (posisi index dimulai dari 0)'), nl,
+    write('10. setParty(PartyIdx, BagIdx).      : Mengatur Pokemon di party (posisi index dimulai dari 0)'), nl,
     nl.
 
 /* Entry Point Default */
