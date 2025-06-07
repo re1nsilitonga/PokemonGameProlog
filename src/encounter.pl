@@ -26,8 +26,7 @@ read_encounter_choice :-
 /* Kabur dari encounter */
 flee_encounter :-
     write('Kamu kabur dari Pokemon liar!'), nl,
-    end_encounter,
-    showMap.
+    end_encounter.
 
 /* Mengakhiri encounter */
 end_encounter :-
