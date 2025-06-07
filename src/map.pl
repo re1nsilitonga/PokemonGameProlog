@@ -82,6 +82,7 @@ random_member(X, List) :-
 % --- Print Map ---
 % --- Print Map dengan Sel Besar ---
 showMap :-
+    game_started,
     moves_left(M),
     write('Langkah tersisa: '), write(M), nl, nl,
     print_header_kolom,
@@ -98,6 +99,10 @@ showMap :-
     print_border_horizontal(W),
     nl,
     write('Legenda: #=Rumput, P=Player, C=Common di luar rumput'), nl.
+
+showMap :-
+    \+ game_started,
+    write('Game belum dimulai!'), nl.
 
 print_header_kolom :-
     write('    '),

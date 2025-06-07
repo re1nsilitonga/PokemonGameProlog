@@ -44,10 +44,14 @@ showBag :-
     ( FilledCount > 0 ->
         write('• Pokéball Terisi: '), write(FilledCount), nl,
         write('=== ISI POKEBALL ==='), nl,
-        print_filled_pokeballs_numbered(FilledList, 1)
+        print_filled_pokeballs_numbered(FilledList, 0)
     ; write('• Pokéball Terisi: 0'), nl ),
     write('════════════════════════════════════════════════'), nl,
     !.
+
+showBag :-
+    \+ game_started,
+    write('Game belum dimulai!'), nl.
 
 count_pokeballs([], 0, []).
 count_pokeballs([pokeball(empty)|T], N, F) :-
