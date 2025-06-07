@@ -13,7 +13,8 @@ moveUp :-
         write('Bergerak ke atas.'), nl,
         heal_pokemon,
         showMap
-    ).
+    ),
+    !.
 
 moveUp :-
     \+ game_started,
@@ -34,7 +35,8 @@ moveDown :-
         write('Bergerak ke bawah.'), nl,
         heal_pokemon,
         showMap
-    ).
+    ),
+    !.
 
 moveDown :-
     \+ game_started,
@@ -54,7 +56,8 @@ moveLeft :-
         write('Bergerak ke kiri.'), nl,
         heal_pokemon,
         showMap   
-    ).
+    ),
+    !.
 
 moveLeft :-
     \+ game_started,
@@ -75,7 +78,8 @@ moveRight :-
         write('Bergerak ke kanan.'), nl,
         heal_pokemon,
         showMap    
-    ).
+    ),
+    !.
 
 moveRight :-
     \+ game_started,
@@ -98,16 +102,3 @@ heal_party :-
 heal_bag :-
     % implemen heal bag
     true.
-
-%after_move(X, Y) :-
-%    (   tile(X, Y, grass) ->
-%        write('Kamu memasuki semak-semak!'), nl,
-%        (   pokemon_on_tile(Name, Rarity, X, Y, Level) ->
-%            format('Kamu menemukan ~w (Lv.~w, Rarity: ~w)!~n', [Name, Level, Rarity]),
-%            start_encounter,
-%            end_encounter
-%        ;   write('Sepertinya tidak ada tanda-tanda kehidupan disini...'), nl,
-%            showMap
-%        )
-%    ;   showMap
-%    ).
