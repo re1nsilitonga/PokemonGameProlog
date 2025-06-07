@@ -10,10 +10,10 @@
 
 /* fakta dinamis */
 :- dynamic(game_started/0).
-% mypokemon(Idx, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level, Exp, NewName).
-:- dynamic(mypokemon/13).
-% enemypokemon(Id, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level).
-:- dynamic(enemypokemon/11).
+% mypokemon(Idx, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level, Exp, NewName, CurEffects).
+:- dynamic(mypokemon/14).
+% enemypokemon(Id, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level, CurEffects).
+:- dynamic(enemypokemon/12).
 % party([]). (array yang berisi mypokemon di party)
 :- dynamic(party/1).
 % remaining_moves(N) jumlah sisa langkah yang bisa digunakan
