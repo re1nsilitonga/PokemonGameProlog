@@ -53,6 +53,23 @@ showBag :-
     \+ game_started,
     write('Game belum dimulai!'), nl.
 
+showBagBoss :-
+    bag(Bag),
+    count_pokeballs(Bag, EmptyCount, FilledList),
+    length(FilledList, FilledCount),
+    write('════════════════════════════════════════════════'), nl,
+    write('                    YOUR BAG                    '), nl,
+    write('════════════════════════════════════════════════'), nl,
+    write('• Pokéball Kosong: '), write(EmptyCount), nl,
+    nl,
+    ( FilledCount > 0 ->
+        write('• Pokéball Terisi: '), write(FilledCount), nl,
+        write('=== ISI POKEBALL ==='), nl,
+        print_filled_pokeballs_numbered_with_real_index(Bag)
+    ; write('• Pokéball Terisi: 0'), nl ),
+    write('════════════════════════════════════════════════'), nl,
+    !.
+
 count_pokeballs([], 0, []).
 count_pokeballs([pokeball(empty)|T], N, F) :-
     count_pokeballs(T, N1, F),

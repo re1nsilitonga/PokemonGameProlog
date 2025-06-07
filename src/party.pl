@@ -16,6 +16,14 @@ showParty :-
     \+ game_started,
     write('Game belum dimulai!'), nl.
 
+showPartyBoss :-
+    party(PartyList),
+    write('════════════════════════════════════════════════'), nl,
+    write('                  PARTY AKTIF                   '), nl,
+    write('════════════════════════════════════════════════'), nl,
+    print_party_with_index(PartyList, 0),
+    write('════════════════════════════════════════════════'), nl, !.
+
 print_party_with_index([], _).
 print_party_with_index([none|T], Index) :-
     write('['), write(Index), write('] (kosong)'), nl,
