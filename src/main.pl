@@ -1,5 +1,4 @@
 /* include necessary modules */
-:- include('pokemon.pl').
 :- include('catch.pl').
 :- include('inventory.pl').
 :- include('party.pl').
