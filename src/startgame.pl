@@ -39,7 +39,7 @@ main_menu :-
     show_game_info,
     show_command_list,
     nl,
-    write('Ketik \'start_game.\' untuk memulai petualangan Anda!'), nl,
+    write('Ketik \'startGame.\' untuk memulai petualangan Anda!'), nl,
     nl.
 
 show_game_info :-
@@ -54,19 +54,19 @@ show_game_info :-
 
 show_command_list :-
     write('Daftar perintah:'), nl,
-    write('1. start_game.           : Memulai permainan'), nl,
+    write('1. startGame.           : Memulai permainan'), nl,
     write('2. help.                 : Menampilkan bantuan'), nl,
-    write('3. show_bag.             : Menampilkan isi tas'), nl,
-    write('4. show_party.           : Menampilkan party aktif'), nl,
+    write('3. showBag.             : Menampilkan isi tas'), nl,
+    write('4. showParty.           : Menampilkan party aktif'), nl,
     write('5. add_to_bag(Item).     : Menambahkan item ke tas'), nl,
     write('6. remove_from_bag(Item).: Menghapus item dari tas'), nl,
-    write('7. attempt_catch(Name).  : Mencoba menangkap Pokemon (dengan pokeball)'), nl,
+    write('7. attemptCatch(Name).  : Mencoba menangkap Pokemon (dengan pokeball)'), nl,
     write('8. use_potion(Name, Type). : Menggunakan potion pada Pokemon'), nl,
     write('9. setParty(PartyIdx, BagIdx). : Mengatur Pokemon di party (0-indexed)'), nl,
     nl.
 
 /* Inisialisasi Game */
-start_game :-
+startGame :-
     \+ game_started,
     write('Masukkan nama Anda: '), read(Name),
     write('Selamat datang di Dunia Pokemon, '),
@@ -80,7 +80,7 @@ start_game :-
     randomize,
     give_starter_pokemon.
 
-start_game :-
+startGame :-
     game_started,
     write('Game sudah dimulai!'), nl.
 
@@ -90,26 +90,37 @@ starter_list([charmander, squirtle, pidgey]).
 /* Starter selection */
 give_starter_pokemon :-
     starter_list(Choices),
-    write('Starter yang tersedia: '), nl,
+    write('Starter yang tersedia:'), nl,
     write_list_with_index(Choices, 1),
     nl,
-    write('Pilih dua starter (input nomor, contoh: 1,3): '), nl,
-    read((I1, I2)),
-    (   nth1(I1, Choices, Poke1),
-        nth1(I2, Choices, Poke2) ->
-        input_unique_name(Poke1, Name1, []),
-        input_unique_name(Poke2, Name2, [Name1]),
-        create_mypokemon(Poke1, Name1, 1, M1),
-        create_mypokemon(Poke2, Name2, 1, M2),
-        fill_first_empty_pokeball(M1, _),
-        fill_first_empty_pokeball(M2, _),
-        write(Name1), write(' ('), write(Poke1), write(') dan '),
-        write(Name2), write(' ('), write(Poke2), write(') telah masuk ke pokeball di tas Anda!'), nl,
-        write('Gunakan setParty(PartyIdx, BagIdx) untuk mengatur party aktif.'), nl
-    ;   
-        write('Input tidak valid. Coba lagi.'), nl,
-        give_starter_pokemon
-    ).
+    write('Pilih dua starter Pokemon Anda!'), nl,
+    write('(contoh input: 1.)'), nl,
+    
+    write('Pilih Pokemon pertama: '), nl,
+    read(I1),
+    (   nth1(I1, Choices, Poke1) ->
+        true
+    ;   write('Input tidak valid. Coba lagi.'), nl,
+        give_starter_pokemon, !
+    ),
+
+    write('Pilih Pokemon kedua: '), nl,
+    read(I2),
+    (   nth1(I2, Choices, Poke2) ->
+        true
+    ;   write('Input tidak valid. Coba lagi.'), nl,
+        give_starter_pokemon, !
+    ),
+
+    input_unique_name(Poke1, Name1, []),
+    input_unique_name(Poke2, Name2, [Name1]),
+    create_mypokemon(Poke1, Name1, 1, M1),
+    create_mypokemon(Poke2, Name2, 1, M2),
+    fill_first_empty_pokeball(M1, _),
+    fill_first_empty_pokeball(M2, _),
+    nl, write(Name1), write(' ('), write(Poke1), write(') dan '),
+    write(Name2), write(' ('), write(Poke2), write(') telah masuk ke pokeball di tas Anda!'), nl,
+    write('Gunakan setParty(PartyIdx, BagIdx) untuk mengatur party aktif.'), nl.
 
 /* Tampilkan list dengan nomor */
 write_list_with_index([], _).
@@ -132,13 +143,13 @@ input_unique_name(Species, Name, ExistingNames) :-
 help :-
     nl,
     write('Daftar perintah:'), nl,
-    write('1. start_game.           : Memulai permainan'), nl,
+    write('1. startGame.           : Memulai permainan'), nl,
     write('2. help.                 : Menampilkan bantuan'), nl,
-    write('3. show_bag.             : Menampilkan isi tas'), nl,
-    write('4. show_party.           : Menampilkan party aktif'), nl,
+    write('3. showBag.             : Menampilkan isi tas'), nl,
+    write('4. showParty.           : Menampilkan party aktif'), nl,
     write('5. add_to_bag(Item).     : Menambahkan item ke tas'), nl,
     write('6. remove_from_bag(Item).: Menghapus item dari tas'), nl,
-    write('7. attempt_catch(Name).  : Mencoba menangkap Pokemon (dengan pokeball)'), nl,
+    write('7. attemptCatch(Name).  : Mencoba menangkap Pokemon (dengan pokeball)'), nl,
     write('8. use_potion(Name, Type). : Menggunakan potion pada Pokemon'), nl,
     write('9. setParty(PartyIdx, BagIdx). : Mengatur Pokemon di party (0-indexed)'), nl,
     nl.

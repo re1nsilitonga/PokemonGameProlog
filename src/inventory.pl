@@ -31,7 +31,8 @@ fill_first_empty_pokeball_helper([pokeball(empty)|T], Mypoke, [pokeball(Mypoke)|
 fill_first_empty_pokeball_helper([H|T], Mypoke, [H|R]) :-
     fill_first_empty_pokeball_helper(T, Mypoke, R).
 
-show_bag :-
+showBag :-
+    game_started,
     bag(Bag),
     count_pokeballs(Bag, EmptyCount, FilledList),
     length(FilledList, FilledCount),

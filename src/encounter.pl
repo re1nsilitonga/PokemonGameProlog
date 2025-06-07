@@ -17,7 +17,7 @@ start_encounter :-
 read_encounter_choice :-
     read(Choice),
     (   Choice = 1 -> start_battle
-    ;   Choice = 2 -> attempt_catch 
+    ;   Choice = 2 -> attemptCatch 
     ;   Choice = 3 -> flee_encounter
     ;   write('Pilihan tidak valid! Masukkan 1, 2, atau 3: '), nl,
         read_encounter_choice
