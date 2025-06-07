@@ -88,6 +88,7 @@ moveRight :-
 dec_moves :-
     moves_left(M),
     M1 is M - 1,
+    check_endgame,
     retract(moves_left(M)),
     assertz(moves_left(M1)).
 
