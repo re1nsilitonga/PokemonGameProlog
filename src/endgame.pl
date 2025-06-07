@@ -7,6 +7,16 @@ check_endgame :-
     \+ game_over, % Memastikan game sudah selesai
     display_endgame_message.
 
+check_end_game :-
+    moves_left(0),
+    write('Permainan berakhir! Kamu telah kehabisan langkah.'), nl,
+    display_final_results.
+
+display_final_results :-
+    write('Menampilkan hasil akhir permainan...'), nl,
+    % Implementasi logika untuk menampilkan hasil akhir
+    true.
+    
 % Menampilkan pesan game sudah selesai
 display_endgame_message :-
     write('--- Game Over! ---'), nl,
