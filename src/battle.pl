@@ -1,15 +1,14 @@
 %TYPING AND MOVESETS (Along with effects)
 :- include('pokemon.pl').
+:- include('party.pl').
+:- include('catch.pl').
+% -- Battle Engine Pokemon Prolog --
 % mypokemon(Idx, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level, Exp, NewName, CurEffects).
-% :- dynamic(mypokemon/14).
 % enemypokemon(Id, Name, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, Skill1, Skill2, Level, _, _, CurEffects).
 :- dynamic(enemypokemon/14).
 
 % TODO:
-% - Sistem Party Pokemon
-% - Call ke fungsi level-up
 % - Call ke fungsi nangkap Pokemon
-% - Modifikasi mypokemon dan enemypokemon untuk memasukkan efek status, samakan yang disini dengan yang ada di pokemon.pl
 
 % skill(Nama, Tipe, Power, Efek)
 % Keterangan:
@@ -70,8 +69,15 @@
 		BaseDamage is (Power * Atk / Def) * 0.2,
 		Damage is round(BaseDamage *  Modifier).
 
-% -- HANDLING EFFECTS --
+% UPDATE PARTY
+update_party :-
+	mypokemon(Idx, Name, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, Level, Exp, CustomName, Effects),
+	party(PartyList),
+	replace_at_index(PartyList, Idx, mypokemon(Idx, Name, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, Level, Exp, CustomName, Effects), NewParty),
+	retractall(party(_)),
+	asserta(party(NewParty)).
 
+% -- HANDLING EFFECTS --
 % STATUS EFFECTS
 % apply_effect(Skill, TargetBefore, TargetAfter)
 	apply_effect(Skill, BPBefore, BPAfter) :-
@@ -308,9 +314,38 @@ repeat_write(N, Goal) :-
 display_battle_result :-
     mypokemon(_, Name1, HP1, _, _, _, _, _, _, _, _, _, _, _),
     enemypokemon(_, Name2, HP2, _, _, _, _, _, _, _, _, _, _, _),
-    ( HP1 =< 0 -> format('~w telah kalah!\n', [Name1]), write('Kamu kalah...\n')
-    ; HP2 =< 0 -> format('~w telah dikalahkan!\n', [Name2]), write('Kamu menang!\n'), rewardexp).
+    ( HP1 =< 0 -> format('~w telah kalah!\n', [Name1]), write('Loading party...\n'), switch_pokemon_if_possible
+    ; HP2 =< 0 -> 
+		format('~w telah dikalahkan!\n', [Name2]), 
+		write('Kamu menang!\n'), 
+		rewardexp,
+		update_party).
 
+% Fungsi untuk ganti pokemon saat kalah
+switch_pokemon_if_possible :-
+	update_party,
+    % Cari semua anggota party yang masih hidup (HP > 0, bukan yang aktif)
+    findall(
+        mypokemon(Idx, Species, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, S1, S2, Lvl, Exp, CustomName, Effects),
+        (member(mypokemon(Idx, Species, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, S1, S2, Lvl, Exp, CustomName, Effects), PartyList), CurHp > 0, Idx \= IdxMati),
+        AliveList
+    ),
+    ( AliveList = [] ->
+        write('Semua Pokemon di party sudah dikalahkan! Game Over.\n')
+    ;
+        write('Pilih Pokemon dari party untuk bertarung:\n'),
+        print_party_with_index(AliveList, 0),
+        write('Masukkan nomor pilihan: '), read(Choice),
+        nth0(Choice, AliveList, mypokemon(Idx, Species, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, S1, S2, Lvl, Exp, CustomName, Effects)),
+        retractall(mypokemon(_,_,_,_,_,_,_,_,_,_,_,_,_,_)),
+        asserta(mypokemon(Idx, Species, CurHp, MaxHp, CurAtk, MaxAtk, CurDef, MaxDef, S1, S2, Lvl, Exp, CustomName, Effects)),
+		write('Kamu telah mengganti Pokemon ke: '), write(CustomName), nl,
+        write('Pokemon diganti! Pertarungan dilanjutkan.\n'),
+        battle_turn(player)
+    ).
+
+% Fungsi untuk memberikan EXP setelah menang
+% Rumus EXP: 10 untuk common, 20 untuk rare, 30 untuk epic, 50 untuk legendary
 rewardexp :-
     mypokemon(_, Name, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, Level, Exp, NewName, Effects),
     enemypokemon(_, EnemyName, _, _, _, _, _, _, _, _, EnemyLevel, _, _, _),
@@ -326,10 +361,46 @@ rewardexp :-
     format('~w mendapatkan ~w EXP!\n', [Name, FinalGain]),
     retract(mypokemon(_, Name, _, _, _, _, _, _, _, _, Level, Exp, NewName, Effects)),
     asserta(mypokemon(_, Name, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, Level, NewExp, NewName, Effects)).
-    % Panggil fungsi untuk cek level up di sini 
+    level_up.
 
+level_up :-
+	mypokemon(_, Name, HP, MaxHP, ATK, MaxATK, DEF, MaxDEF, S1, S2, Level, Exp, NewName, Effects),
+	pokemon(Name, Rarity, _, _, _, _, _, _, EvLvl, EvTo),
+	(
+		Rarity = common -> LevelUpThreshold is Level * 20
+	; Rarity = rare -> LevelUpThreshold is Level * 30
+	; Rarity = epic -> LevelUpThreshold is Level * 40
+	; Rarity = legendary -> LevelUpThreshold is Level * 50
+	),
+	(Exp >= LevelUpThreshold ->
+		NewLevel is Level + 1,
+		NewMaxHP is MaxHP + 2,  
+		NewATK is MaxATK + 1,   
+		NewDEF is MaxDEF + 1,   
+		format('~w naik level menjadi Lv. ~w!\n', [Name, NewLevel]),
+		retractall(mypokemon(_, Name, _, _, _, _, _, _, _, _, Level, Exp, NewName, Effects)),
+		asserta(mypokemon(_, Name, NewMaxHP, NewMaxHP, NewATK, NewATK, NewDEF, NewDEF, S1, S2, NewLevel, Exp - LevelUpThreshold, NewName, Effects)),
+		% Jika Pokemon berevolusi
+		(EvTo \= none, NewLevel = EvLvl ->
+			format('~w berevolusi menjadi ~w!\n', [Name, EvTo]),
+			retract(mypokemon(_, Name, _, _, _, _, _, _, _, _, NewLevel, Exp, NewName, Effects)),
+			asserta(mypokemon(_, EvTo, NewMaxHP, NewMaxHP, NewATK, NewATK, NewDEF, NewDEF, S1, S2, EvLvl, Exp - LevelUpThreshold, EvTo, Effects))
+		; true),
+		level_up % Panggil level_up lagi untuk cek apakah masih bisa naik level
+	).
+	
+will_catch(Name) :-
+    has_item(pokeball(empty)),
+	write('Anda telah mengalahkan Pokemon: '), write(Name), nl,
+	write('Apakah Anda ingin menangkapnya? (y/n): '), 
+	read(Response).
+	% (Response = y -> catch_pokemon(Name) ; write('Anda memilih untuk tidak menangkap Pokemon ini.'), nl).
+
+% catch_pokemon(Name) :-
+	% Nanti dulu, ini akan diisi dengan logika menangkap Pokemon
+	
 
 is_battle_over :-
     mypokemon(_, _, HP1, _, _, _, _, _, _, _, _, _, _, _),
     enemypokemon(_, _, HP2, _, _, _, _, _, _, _, _, _, _, _),
-    (HP1 =< 0 ; HP2 =< 0).
+    (HP1 =< 0 -> ; HP2 =< 0).
