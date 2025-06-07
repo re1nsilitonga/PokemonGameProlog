@@ -6,7 +6,9 @@ calculate_catch_rate(Name, CatchRate) :-
     ; Rarity = rare      -> RarityValue = 30
     ;                      RarityValue = 40 ),  % untuk common
     random(0, 36, RandomValue),  % random(0, 36) menghasilkan angka 0-35
-    CatchRate is RarityValue + RandomValue.
+    CatchRate is RarityValue + RandomValue,
+    write('Hasil Catch Rate = '), write(CatchRate),
+    nl.
 
 /* Fungsi utama tangkap pokemon */
 attemptCatch :-
