@@ -3,7 +3,8 @@ init_party :-
     assertz(party([none, none, none, none])).  % Party dengan 4 slot kosong
 
 /* Show Party dengan index 0-based */
-show_party :-
+showParty :-
+    game_started,
     party(PartyList),
     write('════════════════════════════════════════════════'), nl,
     write('                  PARTY AKTIF                   '), nl,
@@ -24,6 +25,7 @@ print_party_with_index([mypokemon(_, Species, CurHp, MaxHp, _, _, _, _, _, _, Lv
 
 /* SetParty function - 0-indexed dengan penanganan slot yang sudah terisi */
 setParty(PartyIndex, BagIndex) :-
+    game_started,
     % Validasi input
     ( (PartyIndex < 0 ; PartyIndex > 3) ->
         write('Party index harus 0-3!'), nl, fail

@@ -10,7 +10,7 @@ calculate_catch_rate(Name, CatchRate) :-
     CatchRate is RarityValue + RandomValue.
 
 /* Fungsi utama tangkap pokemon */
-attempt_catch :-
+attemptCatch :-
     encounter_active(Name, Level),
     player_pos(X, Y),
     (   has_item(pokeball(empty)) ->
@@ -28,8 +28,6 @@ attempt_catch :-
             end_encounter,
             showMap
         ;   write('Pokemon berhasil kabur dari Pokeball!'), nl,
-            remove_from_bag(pokeball(empty)),
-            write('Kamu kehilangan 1 Pokeball kosong.'), nl,
             flee_encounter
         )
     ;   write('Kamu tidak memiliki Pokeball kosong!'), nl,
